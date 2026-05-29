@@ -1,0 +1,14 @@
+{
+    "name": "idea-validator-platform",
+    "version": "1.0.0",
+    "scripts": {
+        "start": "npm run start-backend",
+        "install-backend": "cd backend && npm install",
+        "start-backend": "cd backend && npm start",
+        "seed": "cd backend && npm run seed",
+        "dev": "cd backend && npm run dev"
+    },
+    "devDependencies": {
+        "nodemon": "^3.1.14"
+    }
+}

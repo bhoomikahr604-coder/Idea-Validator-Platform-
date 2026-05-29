@@ -1,0 +1,10 @@
+{
+  "name": "idea-validator-platform-wrapper",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "cd \"idea validator platform bb1\" && npm run dev",
+    "start": "cd \"idea validator platform bb1\" && npm start",
+    "seed": "cd \"idea validator platform bb1\" && npm run seed"
+  }
+}

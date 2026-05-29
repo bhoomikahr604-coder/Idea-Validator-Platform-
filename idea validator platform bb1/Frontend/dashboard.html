@@ -1,0 +1,2254 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>IdeaValidator | Smart Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f4f8;
+            color: #1e293b;
+        }
+
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: all 0.3s;
+            z-index: 100;
+        }
+
+        .sidebar-header {
+            padding: 1.8rem 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: white;
+            cursor: pointer;
+        }
+
+        .logo i {
+            font-size: 1.8rem;
+            color: #6366f1;
+        }
+
+        .nav-menu {
+            padding: 1.5rem 0;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 0.9rem 1.5rem;
+            color: #94a3b8;
+            text-decoration: none;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+            cursor: pointer;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: linear-gradient(90deg, rgba(99, 102, 241, 0.15), transparent);
+            color: #6366f1;
+            border-left: 3px solid #6366f1;
+        }
+
+        .nav-item i {
+            width: 24px;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 1.5rem;
+        }
+
+        .top-bar {
+            background: white;
+            padding: 1rem 1.8rem;
+            border-radius: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+        }
+
+        .top-bar-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .page-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            display: inline-block;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card,
+        .metric-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 24px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before,
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        }
+
+        .stat-card:hover,
+        .metric-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-icon,
+        .metric-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(99, 102, 241, 0.1);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        .stat-icon i,
+        .metric-icon i {
+            font-size: 1.5rem;
+            color: #6366f1;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            color: #64748b;
+            font-size: 0.85rem;
+        }
+
+        .charts-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 1rem;
+            border-radius: 24px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+        }
+
+        .chart-card h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        canvas {
+            max-height: 180px;
+            width: 100%;
+        }
+
+        .actions-section {
+            background: white;
+            border-radius: 24px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary,
+        .btn-secondary,
+        .btn-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0.7rem 1.3rem;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-secondary {
+            background: #f1f5f9;
+            color: #334155;
+        }
+
+        /* Validation History Management Table */
+        .recent-validations-section {
+            margin-top: 2rem;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            padding: 1.25rem 1.5rem 0.9rem;
+        }
+
+        .history-title {
+            margin: 0;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .history-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .history-search {
+            position: relative;
+            width: min(250px, 100%);
+        }
+
+        .history-search i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 0.8rem;
+        }
+
+        .history-search input,
+        .history-controls select {
+            height: 34px;
+            border: 1px solid #cbd5e1;
+            border-radius: 0;
+            background: white;
+            color: #334155;
+            font-size: 0.8rem;
+        }
+
+        .history-search input {
+            width: 100%;
+            padding: 0 0.75rem 0 2.15rem;
+        }
+
+        .history-controls select {
+            width: auto;
+            padding: 0 0.65rem;
+        }
+
+        .validation-grid {
+            padding: 0 1.5rem 1.25rem;
+            overflow-x: auto;
+        }
+
+        .history-table {
+            width: 100%;
+            min-width: 920px;
+            border-collapse: collapse;
+            font-size: 0.84rem;
+        }
+
+        .history-table th,
+        .history-table td {
+            padding: 0.85rem 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            vertical-align: middle;
+        }
+
+        .history-table th {
+            background: #f8fafc;
+            color: #475569;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .history-table tr:hover td {
+            background: #f8fafc;
+        }
+
+        .history-id {
+            color: #64748b;
+            width: 56px;
+        }
+
+        .history-idea-title {
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .history-muted {
+            color: #64748b;
+            font-size: 0.76rem;
+            margin-top: 0.16rem;
+        }
+
+        .history-score {
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .status-select {
+            height: 28px;
+            border: 1px solid #94a3b8;
+            background: white;
+            font-size: 0.75rem;
+            padding: 0 0.35rem;
+        }
+
+        .history-action-cell {
+            display: flex;
+            gap: 0.45rem;
+            align-items: center;
+        }
+
+        .history-action-btn {
+            border: none;
+            border-radius: 4px;
+            color: white;
+            cursor: pointer;
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 0.38rem 0.62rem;
+        }
+
+        .history-action-btn.export {
+            background: #3498db;
+        }
+
+        .history-action-btn.delete {
+            background: #e74c3c;
+        }
+
+        .history-add-panel {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 1.1rem 1.5rem;
+            background: white;
+            border-top: 1px solid #e2e8f0;
+            flex-wrap: wrap;
+        }
+
+        .history-add-panel h4 {
+            width: 100%;
+            margin: 0;
+            font-size: 1rem;
+            color: #1e293b;
+        }
+
+        .history-add-input {
+            height: 34px;
+            min-width: 150px;
+            flex: 1;
+            border: 1px solid #94a3b8;
+            padding: 0 0.6rem;
+            font-size: 0.8rem;
+            color: #64748b;
+            background: #f8fafc;
+        }
+
+        .history-add-panel .btn-primary {
+            height: 34px;
+            min-width: 150px;
+            justify-content: center;
+            border-radius: 4px;
+            background: #27ae60;
+            box-shadow: none;
+            padding: 0 1rem;
+        }
+
+        .history-empty {
+            text-align: center;
+            padding: 3.5rem 1rem;
+            color: #64748b;
+            min-width: 100%;
+        }
+
+        .btn-secondary:hover {
+            background: #e2e8f0;
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1.5px solid #e2e8f0;
+            color: #475569;
+        }
+
+        .btn-outline:hover {
+            border-color: #6366f1;
+            color: #6366f1;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 24px;
+            overflow-x: auto;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 1rem 1.2rem;
+            text-align: left;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .data-table th {
+            background: #f8fafc;
+            font-weight: 600;
+            color: #475569;
+            font-size: 0.85rem;
+        }
+
+        .risk-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .risk-low {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .risk-medium {
+            background: #fed7aa;
+            color: #92400e;
+        }
+
+        .risk-high {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .trend-badge {
+            background: #e0e7ff;
+            color: #3730a3;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .action-icon {
+            background: none;
+            border: none;
+            color: #6366f1;
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 6px;
+            border-radius: 8px;
+        }
+
+        .action-icon:hover {
+            background: #eef2ff;
+        }
+
+        .trends-grid,
+        .resources-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .trend-card,
+        .resource-card {
+            background: white;
+            border-radius: 20px;
+            padding: 1.5rem;
+            border: 1px solid #eef2ff;
+            transition: all 0.3s;
+        }
+
+        .profile-card {
+            background: white;
+            border-radius: 24px;
+            padding: 2rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 0 auto 1.5rem;
+        }
+
+        .profile-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin: 1.5rem 0;
+            text-align: center;
+        }
+
+        .profile-stat {
+            padding: 1rem;
+            background: #f8fafc;
+            border-radius: 16px;
+        }
+
+        .profile-stat-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #6366f1;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 28px;
+            padding: 2.5rem;
+            max-width: 700px;
+            width: 95%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .validation-step-header {
+            margin-bottom: 2rem;
+        }
+
+        .validation-step-header h2 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #1e293b;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .validation-step-header p {
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        .form-group.invalid input,
+        .form-group.invalid textarea {
+            border-color: #ef4444 !important;
+            background: #fff1f2 !important;
+        }
+
+        .error-message {
+            color: #ef4444;
+            font-size: 0.75rem;
+            margin-top: 0.4rem;
+            font-weight: 500;
+            display: none;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .form-group.invalid .error-message {
+            display: flex;
+        }
+
+        .char-counter {
+            font-size: 0.7rem;
+            color: #94a3b8;
+            text-align: right;
+            margin-top: 0.3rem;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 0.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-label {
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+            display: block;
+            color: #334155;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 16px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .result-box {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: #f8fafc;
+            border-radius: 20px;
+            display: none;
+        }
+
+        .result-box.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .score-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #6366f1;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        #undoNotification {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e293b;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 60px;
+            z-index: 1100;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            font-size: 0.9rem;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        @media (max-width: 1024px) {
+
+            .stats-grid,
+            .metric-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .charts-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .stats-grid,
+            .metric-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+        /* ===== India Tech Ecosystem Analytics ===== */
+        .india-eco-wrapper {
+            background: #0d1b6e;
+            border-radius: 20px;
+            padding: 1.25rem;
+            color: #ffffff;
+            margin-bottom: 2rem;
+        }
+
+        .india-eco-header {
+            text-align: center;
+            padding: 0.85rem 1rem;
+            margin-bottom: 1.2rem;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            border: 1px solid rgba(150, 185, 255, 0.22);
+        }
+
+        .india-eco-title {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: 0.01em;
+        }
+
+        .india-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.9rem;
+            margin-bottom: 1.1rem;
+        }
+
+        .india-kpi-card {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(150, 185, 255, 0.22);
+            border-radius: 14px;
+            padding: 1rem 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .india-kpi-card:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .india-kpi-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #C9A017, #f0c040);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 1.3rem;
+            color: #0d1b6e;
+            box-shadow: 0 4px 12px rgba(201, 160, 23, 0.3);
+        }
+
+        .india-kpi-value {
+            font-size: 1.7rem;
+            font-weight: 800;
+            line-height: 1.1;
+            color: #ffffff;
+        }
+
+        .india-kpi-label {
+            font-size: 0.76rem;
+            color: rgba(255, 255, 255, 0.65);
+            margin-top: 0.2rem;
+        }
+
+        .india-charts-row {
+            display: grid;
+            gap: 0.9rem;
+            margin-bottom: 1.1rem;
+        }
+
+        .india-charts-row--3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .india-chart-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(150, 185, 255, 0.22);
+            border-radius: 14px;
+            padding: 0.9rem 1rem;
+        }
+
+        .india-chart-card canvas {
+            max-height: 210px;
+        }
+
+        .india-chart-title {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.88);
+            margin-bottom: 0.7rem;
+            text-align: center;
+        }
+
+        .india-startups-list {
+            max-height: 220px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(201, 160, 23, 0.4) transparent;
+        }
+
+        .india-startups-list::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .india-startups-list::-webkit-scrollbar-thumb {
+            background: rgba(201, 160, 23, 0.4);
+            border-radius: 2px;
+        }
+
+        .india-startup-item {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.42rem 0.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+            font-size: 0.81rem;
+            color: rgba(255, 255, 255, 0.83);
+            transition: background 0.2s;
+        }
+
+        .india-startup-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .india-startup-item.total-row {
+            font-weight: 700;
+            border-bottom: none;
+            color: #f0c040;
+        }
+
+        .india-startup-rank {
+            width: 20px;
+            color: rgba(255, 255, 255, 0.38);
+            font-size: 0.72rem;
+            flex-shrink: 0;
+        }
+
+        .india-map-section {
+            display: grid;
+            grid-template-columns: 175px 1fr;
+            gap: 0.9rem;
+        }
+
+        .india-map-filters {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(150, 185, 255, 0.22);
+            border-radius: 14px;
+            padding: 1rem;
+        }
+
+        .india-filter-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 0.8rem;
+        }
+
+        .india-filter-toggle {
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.55);
+            cursor: pointer;
+            padding: 0;
+            font-size: 0.75rem;
+        }
+
+        .india-filter-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.79rem;
+            color: rgba(255, 255, 255, 0.73);
+            padding: 0.32rem 0;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .india-filter-item input[type="checkbox"] {
+            width: 14px;
+            height: 14px;
+            cursor: pointer;
+            accent-color: #C9A017;
+        }
+
+        .india-map-container {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(150, 185, 255, 0.22);
+            border-radius: 14px;
+            padding: 0.9rem 1rem;
+            overflow: hidden;
+        }
+
+        .india-map-title {
+            text-align: left !important;
+        }
+
+        .india-map-legend {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 0.74rem;
+            color: rgba(255, 255, 255, 0.65);
+            margin-bottom: 0.5rem;
+        }
+
+        .india-legend-domestic {
+            color: #C9A017;
+        }
+
+        .india-legend-foreign {
+            color: rgba(160, 190, 255, 0.8);
+        }
+
+        #indiaEcoMap {
+            width: 100%;
+            height: 250px;
+            border-radius: 10px;
+        }
+
+        .leaflet-control-attribution {
+            font-size: 0.6rem !important;
+            background: rgba(0, 0, 0, 0.55) !important;
+            color: rgba(255, 255, 255, 0.45) !important;
+        }
+
+        .leaflet-control-attribution a {
+            color: rgba(200, 200, 255, 0.6) !important;
+        }
+
+        .india-donut-wrap {
+            position: relative;
+        }
+
+        .india-donut-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .india-donut-center-val {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #fff;
+            line-height: 1.1;
+        }
+
+        .india-donut-center-lbl {
+            font-size: 0.62rem;
+            color: rgba(255, 255, 255, 0.55);
+        }
+
+        .india-pie-total {
+            text-align: center;
+            margin-top: 0.4rem;
+            font-size: 0.78rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        @media (max-width: 1200px) {
+            .india-charts-row--3 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .india-kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .india-charts-row--3 {
+                grid-template-columns: 1fr;
+            }
+
+            .india-kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .india-map-section {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo" id="logo"><i class="fas fa-lightbulb"></i><span>IdeaValidator</span></div>
+                <div style="padding: 1rem 1.5rem 0.5rem;"><button class="btn-primary" id="sidebarNewBtn"
+                        style="width:100%; border-radius:12px;"><i class="fas fa-plus"></i> New Validation</button>
+                </div>
+            </div>
+            <div class="nav-menu">
+                <button class="nav-item active" data-page="dashboard"><i class="fas fa-tachometer-alt"></i>
+                    Dashboard</button>
+                <button class="nav-item" data-page="trends"><i class="fas fa-chart-line"></i> Market Trends</button>
+                <button class="nav-item" data-page="resources"><i class="fas fa-book"></i> Resource Library</button>
+
+                <button class="nav-item" data-page="profile"><i class="fas fa-user"></i> Profile</button>
+
+                <button class="nav-item" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
+        </aside>
+        <main class="main-content">
+            <!-- Dashboard View -->
+            <div id="dashboardView">
+                <div class="top-bar">
+                    <h1 class="page-title"><i class="fas fa-tachometer-alt"></i> Dashboard</h1>
+                    <div class="user-avatar" id="userAvatar">MS</div>
+                </div>
+                <!-- Main Stats -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+                        <div class="stat-value" id="totalCount">0</div>
+                        <div class="stat-label">Total Validations</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-star"></i></div>
+                        <div class="stat-value" id="avgScore">0</div>
+                        <div class="stat-label">Average Score</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-lightbulb"></i></div>
+                        <div class="stat-value" id="strongCount">0</div>
+                        <div class="stat-label">Strong Ideas (80%+)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+                        <div class="stat-value" id="successRate">0%</div>
+                        <div class="stat-label">Success Rate</div>
+                    </div>
+                </div>
+                <!-- NEW: Metric Breakdown Cards (Demand, Innovation, Competition) -->
+                <div class="metric-grid">
+                    <div class="metric-card">
+                        <div class="metric-icon"><i class="fas fa-chart-simple"></i></div>
+                        <div class="stat-value" id="avgDemand">0</div>
+                        <div class="stat-label">Avg. Market Demand</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon"><i class="fas fa-microchip"></i></div>
+                        <div class="stat-value" id="avgInnovation">0</div>
+                        <div class="stat-label">Avg. Innovation</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon"><i class="fas fa-flag-checkered"></i></div>
+                        <div class="stat-value" id="avgCompetition">0</div>
+                        <div class="stat-label">Avg. Competition (Market)</div>
+                    </div>
+                </div>
+                <div class="charts-row">
+                    <div class="chart-card">
+                        <h3><i class="fas fa-chart-radar"></i> Validation Profile</h3><canvas id="radarChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3><i class="fas fa-charts-line"></i> Score Trend</h3><canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+                <div class="actions-section">
+                    <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+                    <div class="button-group"><button class="btn-primary" id="newValidationBtn"><i
+                                class="fas fa-plus"></i> New Validation</button><button class="btn-secondary"
+                            id="exportBtn"><i class="fas fa-download"></i> Export Data</button><button class="btn-secondary"
+                            onclick="window.open('https://hbr.org/2016/09/know-your-customers-jobs-to-be-done', '_blank')"><i class="fas fa-book-reader"></i> Read: Jobs to be Done</button><button
+                            class="btn-outline" id="clearAllBtn"><i class="fas fa-trash-alt"></i> Clear All</button>
+                    </div>
+                </div>
+                <div class="recent-validations-section">
+                    <div class="history-header">
+                        <h3 class="history-title"><i class="fas fa-history"></i> Validation History</h3>
+                        <div class="history-controls">
+                            <div class="history-search">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="searchValidations" placeholder="Search ideas...">
+                            </div>
+                            <select id="categoryFilter">
+                                <option value="all">All Categories</option>
+                                <option value="Technology">Technology</option>
+                                <option value="SaaS">SaaS</option>
+                                <option value="E-commerce">E-commerce</option>
+                                <option value="Health">Health</option>
+                                <option value="Finance">Finance</option>
+                            </select>
+                            <button class="history-action-btn delete" id="historyClearBtn" title="Clear All History">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="validation-grid" id="validationGrid">
+                        <!-- Validation table will be rendered here -->
+                    </div>
+                    <div class="history-add-panel">
+                        <h4>Add New Validation</h4>
+                        <input class="history-add-input" type="text" placeholder="Idea title" disabled>
+                        <input class="history-add-input" type="text" placeholder="Category" disabled>
+                        <input class="history-add-input" type="text" placeholder="Target audience" disabled>
+                        <input class="history-add-input" type="text" placeholder="Score" disabled>
+                        <button class="btn-primary" id="historyNewValidationBtn">
+                            <i class="fas fa-plus"></i> Add Validation
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <!-- Market Trends -->
+            <div id="trendsView" style="display: none;">
+                <div class="top-bar">
+                    <h1 class="page-title"><i class="fas fa-chart-line"></i> Market Trends</h1>
+                    <div class="user-avatar">MS</div>
+                </div>
+                <div class="actions-section">
+                    <h3><i class="fas fa-filter"></i> Filter by Category</h3>
+                    <div class="button-group" id="trendFilters"><button class="btn-secondary filter-btn active"
+                            data-filter="all">All</button><button class="btn-secondary filter-btn"
+                            data-filter="Technology">Technology</button><button class="btn-secondary filter-btn"
+                            data-filter="SaaS">SaaS</button><button class="btn-secondary filter-btn"
+                            data-filter="E-commerce">E-commerce</button><button class="btn-secondary filter-btn"
+                            data-filter="Health">Health</button><button class="btn-secondary filter-btn"
+                            data-filter="Finance">Finance</button></div>
+                </div>
+                <div class="trends-grid" id="trendsGrid"></div>
+            </div>
+            <!-- Resources -->
+            <div id="resourcesView" style="display: none;">
+                <div class="top-bar">
+                    <h1 class="page-title"><i class="fas fa-book"></i> Resource Library</h1>
+                    <div class="top-bar-actions">
+                        <button class="btn-secondary" id="resourceVideosBtn" onclick="showVideos()"><i class="fas fa-video"></i> Video Library</button>
+                        <div class="user-avatar">MS</div>
+                    </div>
+                </div>
+                <div class="actions-section">
+                    <h3><i class="fas fa-filter"></i> Filter by Type</h3>
+                    <div class="button-group" id="resourceFilters"><button class="btn-secondary filter-btn active"
+                            data-type="all">All</button><button class="btn-secondary filter-btn"
+                            data-type="article">Articles</button><button class="btn-secondary filter-btn"
+                            data-type="video">Videos</button><button class="btn-secondary filter-btn"
+                            data-type="tool">Tools</button><button class="btn-secondary filter-btn"
+                            data-type="course">Courses</button><button class="btn-secondary filter-btn"
+                            data-type="book">Books</button></div>
+                </div>
+                <div class="resources-grid" id="resourcesGrid"></div>
+            </div>
+            <!-- Profile -->
+            <div id="profileView" style="display: none;">
+                <div class="top-bar">
+                    <h1 class="page-title"><i class="fas fa-user"></i> My Profile</h1>
+                    <div class="user-avatar" id="profileAvatar">MS</div>
+                </div>
+                <div class="profile-card">
+                    <div class="profile-avatar" id="profileAvatarLarge">MS</div>
+                    <form id="profileForm">
+                        <div class="form-group"><label class="form-label">Full Name</label><input type="text"
+                                id="fullName" placeholder="Enter your full name"></div>
+                        <div class="form-group"><label class="form-label">Email Address</label><input type="email"
+                                id="email" placeholder="your@email.com"></div>
+                        <div class="form-group"><label class="form-label">Bio / About</label><textarea id="bio" rows="3"
+                                placeholder="Tell us about yourself..."></textarea></div>
+                        <div class="form-row">
+                            <div class="form-group"><label class="form-label">Industry Focus</label><select
+                                    id="industry">
+                                    <option value="Technology">Technology</option>
+                                    <option value="SaaS">SaaS</option>
+                                    <option value="E-commerce">E-commerce</option>
+                                    <option value="Health">Health</option>
+                                    <option value="Finance">Finance</option>
+                                </select></div>
+                            <div class="form-group"><label class="form-label">Experience</label><select id="experience">
+                                    <option value="Beginner">Beginner</option>
+                                    <option value="Intermediate">Intermediate</option>
+                                    <option value="Advanced">Advanced</option>
+                                    <option value="Expert">Expert</option>
+                                </select></div>
+                        </div>
+                        <div class="profile-stats">
+                            <div class="profile-stat">
+                                <div class="profile-stat-value" id="profileTotalValidations">0</div>
+                                <div>Validations</div>
+                            </div>
+                            <div class="profile-stat">
+                                <div class="profile-stat-value" id="profileAvgScore">0</div>
+                                <div>Avg Score</div>
+                            </div>
+                            <div class="profile-stat">
+                                <div class="profile-stat-value" id="profileJoinDate">-</div>
+                                <div>Member Since</div>
+                            </div>
+                        </div><button type="submit" class="btn-primary" style="width:100%"><i class="fas fa-save"></i>
+                            Save Profile</button>
+                    </form>
+                </div>
+            </div>
+            <!-- Indian Tech Ecosystem Analytics View -->
+            <div id="indiaTechView" style="display:none;">
+                <div class="top-bar">
+                    <h1 class="page-title"><i class="fas fa-globe-asia"></i> Indian Tech Ecosystem</h1>
+                    <div class="user-avatar" id="indiaTechAvatar">MS</div>
+                </div>
+                <div class="india-eco-wrapper">
+                    <!-- Title -->
+                    <div class="india-eco-header">
+                        <h2 class="india-eco-title">Indian Tech Ecosystem Growth (2020-2022)</h2>
+                    </div>
+
+                    <!-- KPI Row -->
+                    <div class="india-kpi-grid">
+                        <div class="india-kpi-card">
+                            <div class="india-kpi-icon"><i class="fas fa-users"></i></div>
+                            <div>
+                                <div class="india-kpi-value">912M</div>
+                                <div class="india-kpi-label">Total Internet Users</div>
+                            </div>
+                        </div>
+                        <div class="india-kpi-card">
+                            <div class="india-kpi-icon"><i class="fas fa-gamepad"></i></div>
+                            <div>
+                                <div class="india-kpi-value">468M</div>
+                                <div class="india-kpi-label">Total Online Gamers</div>
+                            </div>
+                        </div>
+                        <div class="india-kpi-card">
+                            <div class="india-kpi-icon"><i class="fas fa-mobile-alt"></i></div>
+                            <div>
+                                <div class="india-kpi-value">214M</div>
+                                <div class="india-kpi-label">Total SaaS Users</div>
+                            </div>
+                        </div>
+                        <div class="india-kpi-card">
+                            <div class="india-kpi-icon"><i class="fas fa-rocket"></i></div>
+                            <div>
+                                <div class="india-kpi-value">186</div>
+                                <div class="india-kpi-label">Total Tech Unicorns</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Row 1 -->
+                    <div class="india-charts-row india-charts-row--3">
+                        <div class="india-chart-card">
+                            <h3 class="india-chart-title">Annual SaaS Revenue (2020-2022)</h3>
+                            <canvas id="saasRevenueChart"></canvas>
+                        </div>
+                        <div class="india-chart-card">
+                            <h3 class="india-chart-title">Top 5 Tech Unicorns by Valuation ($Bn)</h3>
+                            <canvas id="unicornChart"></canvas>
+                        </div>
+                        <div class="india-chart-card">
+                            <h3 class="india-chart-title">VC Funding by Tech Hub ($Bn)</h3>
+                            <canvas id="vcFundingChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Charts Row 2 -->
+                    <div class="india-charts-row india-charts-row--3">
+                        <div class="india-chart-card">
+                            <h3 class="india-chart-title">Top 10 Indian SaaS Startups</h3>
+                            <div class="india-startups-list" id="indiaStartupsList"></div>
+                        </div>
+                        <div class="india-chart-card">
+                            <h3 class="india-chart-title">Domestic vs SaaS-Export Revenue (FY22)</h3>
+                            <div class="india-donut-wrap">
+                                <canvas id="domesticExportChart"></canvas>
+                                <div class="india-donut-center">
+                                    <div class="india-donut-center-val">1.33B</div>
+                                    <div class="india-donut-center-lbl">Total Revenue</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="india-chart-card">
+                            <h3 class="india-chart-title">Funding Distribution by Tech Sector</h3>
+                            <canvas id="fundingDistChart"></canvas>
+                            <div class="india-pie-total">Total: 1.33B</div>
+                        </div>
+                    </div>
+
+                    <!-- Map Section -->
+                    <div class="india-map-section">
+                        <div class="india-map-filters">
+                            <div class="india-filter-header">
+                                <span><i class="fas fa-map-marker-alt"></i> location</span>
+                                <button class="india-filter-toggle" id="indiaFilterToggle"><i
+                                        class="fas fa-chevron-up"></i></button>
+                            </div>
+                            <div id="indiaFilterBody">
+                                <label class="india-filter-item"><input type="checkbox" value="fintech"
+                                        class="india-sector-filter"> Fintech</label>
+                                <label class="india-filter-item"><input type="checkbox" value="edtech"
+                                        class="india-sector-filter"> Edtech</label>
+                                <label class="india-filter-item"><input type="checkbox" value="saas"
+                                        class="india-sector-filter"> SaaS</label>
+                                <label class="india-filter-item"><input type="checkbox" value="ecommerce"
+                                        class="india-sector-filter"> E-commerce</label>
+                                <label class="india-filter-item"><input type="checkbox" value="agritech"
+                                        class="india-sector-filter"> Agritech</label>
+                                <label class="india-filter-item"><input type="checkbox" value="bengaluru"
+                                        class="india-sector-filter" checked> Bengaluru</label>
+                            </div>
+                        </div>
+                        <div class="india-map-container">
+                            <h3 class="india-chart-title india-map-title">Global Market Penetration of Indian Tech
+                                Products</h3>
+                            <div class="india-map-legend">
+                                <span>tourist_type</span>
+                                <span class="india-legend-domestic">● Domestic</span>
+                                <span class="india-legend-foreign">○ Foreign</span>
+                            </div>
+                            <div id="indiaEcoMap"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <!-- Validation Modal -->
+    <div id="validationModal" class="modal">
+        <div class="modal-content">
+            <div class="validation-step-header">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                    <div>
+                        <h2><i class="fas fa-rocket" style="color: #6366f1;"></i> Analyze Your Idea</h2>
+                        <p>Our AI will cross-reference your idea against 50+ market signals.</p>
+                    </div>
+                    <button class="modal-close" id="closeModalBtn"
+                        style="font-size: 1.5rem; background: #f1f5f9; border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border: none; cursor: pointer;">&times;</button>
+                </div>
+            </div>
+            <form id="validationForm" novalidate>
+                <div class="form-group">
+                    <label class="form-label">Idea Title</label>
+                    <input type="text" id="ideaTitle" placeholder="e.g., AI-powered resume builder for freshers"
+                        required>
+                    <div class="error-message"><i class="fas fa-circle-exclamation"></i> Meaningless or random data
+                        detected.</div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Industry Category</label>
+                        <select id="ideaCategory">
+                            <option value="Technology">Technology / SaaS</option>
+                            <option value="E-commerce">E-commerce</option>
+                            <option value="Health">Health & Wellness</option>
+                            <option value="Education">Education</option>
+                            <option value="Finance">Fintech</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Target Audience</label>
+                        <input type="text" id="targetAudience" placeholder="e.g., Job seeking college students">
+                        <div class="error-message"><i class="fas fa-circle-exclamation"></i> Invalid audience
+                            description.</div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Project Description</label>
+                    <textarea id="ideaDesc" rows="4" placeholder="Briefly explain the problem you're solving and how..."
+                        required></textarea>
+                    <div class="char-counter"><span id="descCount">0</span> characters</div>
+                    <div class="error-message"><i class="fas fa-circle-exclamation"></i> Please provide a descriptive
+                        idea, not random patterns.</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Trending Keyword <span
+                            style="font-weight: 400; color: #94a3b8;">(Optional)</span></label>
+                    <input type="text" id="marketTrendKeyword" placeholder="e.g., Sustainability, Generative AI">
+                    <div class="error-message"><i class="fas fa-circle-exclamation"></i> Random pattern detected.</div>
+                </div>
+                <button type="submit" class="btn-primary"
+                    style="width:100%; height: 50px; font-size: 1rem; border-radius: 16px; margin-top: 1rem;">
+                    <i class="fas fa-wand-sparkles"></i> Run AI Validation Analysis
+                </button>
+            </form>
+            <div id="resultBox" class="result-box"></div>
+        </div>
+    </div>
+    <!-- Delete Confirm Modal -->
+    <div id="deleteConfirmModal" class="modal">
+        <div class="modal-content" style="max-width:450px;">
+            <div class="modal-header">
+                <h3><i class="fas fa-exclamation-triangle" style="color:#ef4444;"></i> Confirm Deletion</h3><button
+                    class="modal-close" id="closeDeleteModalBtn">&times;</button>
+            </div>
+            <div>
+                <p style="color:#475569; margin-bottom:1rem;">Remove this validation permanently?</p>
+                <div style="padding:1rem; background:#fff1f2; border-radius:12px;">
+                    <div style="font-weight:700;" id="deleteIdeaTitle"></div>
+                    <div style="font-size:0.85rem; margin-top:0.25rem;" id="deleteIdeaCategory"></div>
+                    <div style="font-size:0.85rem; font-weight:600; color:#ef4444; margin-top:0.5rem;"
+                        id="deleteIdeaScore"></div>
+                </div>
+                <p style="font-size:0.75rem; margin-top:1rem;">Undo available for 5 seconds after deletion.</p>
+            </div>
+            <div class="button-group" style="margin-top:1.5rem; justify-content:flex-end;"><button class="btn-secondary"
+                    id="cancelDeleteBtn">Cancel</button><button class="btn-primary" id="confirmDeleteBtn"
+                    style="background:#ef4444;">Delete Record</button></div>
+        </div>
+    </div>
+    <!-- Undo Notification -->
+    <div id="undoNotification" style="display: none;"><span><i class="fas fa-undo-alt"></i> Validation
+            removed.</span><button id="undoBtn"
+            style="background:#6366f1; border:none; padding:5px 12px; border-radius:30px; color:white; cursor:pointer;">Undo</button>
+    </div>
+
+    <script>
+        let validations = [];
+        let radarChart, trendChart;
+        let lastDeletedValidation = null, lastDeletedIndex = -1, deleteUndoTimer = null, pendingDeleteId = null;
+        const UNDO_TIMEOUT = 5000;
+
+        const marketTrends = [ // Static data for the 'Market Trends' view, not for real-time validation scoring
+            { id: 1, title: "AI-Powered Personalization", category: "Technology", growth: "+125%", volume: "1.2M", tag: "Hot", desc: "Leverage LLMs to create hyper-personalized user journeys.", insight: "Focus on B2B tools where personalization directly impacts ROI." },
+            { id: 2, title: "Sustainable E-commerce", category: "E-commerce", growth: "+68%", volume: "850K", tag: "Rising", desc: "Eco-friendly packaging, carbon-neutral shipping.", insight: "Consumer demand for sustainability is driving decisions." },
+            { id: 3, title: "Remote Health Monitoring", category: "Health", growth: "+42%", volume: "2.4M", tag: "Stable", desc: "Wearables for chronic care.", insight: "Integration with existing healthcare systems is key." },
+            { id: 4, title: "Embedded Finance", category: "Finance", growth: "+89%", volume: "450K", tag: "Explosive", desc: "Financial services integrated into non-financial platforms.", insight: "Vertical SaaS companies are fastest adopters." },
+            { id: 5, title: "No-Code Development", category: "Technology", growth: "+76%", volume: "2.1M", tag: "Trending", desc: "Platforms enabling non-technical users to build apps.", insight: "Democratizing software development across enterprises." },
+            { id: 6, title: "Buy Now, Pay Later", category: "Finance", growth: "+54%", volume: "980K", tag: "Growing", desc: "Flexible payment solutions.", insight: "Regulatory scrutiny but adoption remains strong." },
+            { id: 7, title: "Vertical SaaS", category: "SaaS", growth: "+63%", volume: "1.5M", tag: "Hot", desc: "Industry-specific software for niche markets.", insight: "Untapped opportunities in construction, legal tech." },
+            { id: 8, title: "Telehealth Platforms", category: "Health", growth: "+35%", volume: "3.2M", tag: "Stable", desc: "Remote consultation services.", insight: "Hybrid care models are the new standard." },
+            { id: 9, title: "Product-Led Growth (PLG) Analytics", category: "SaaS", growth: "+82%", volume: "650K", tag: "Hot", desc: "Tools focusing on self-service user onboarding and conversion metrics.", insight: "Focus on reducing time-to-value for end users." },
+            { id: 10, title: "AI-Native Customer Success", category: "SaaS", growth: "+95%", volume: "400K", tag: "Explosive", desc: "Automated churn prediction and proactive customer engagement using LLMs.", insight: "Retention is the new growth; prioritize automated health scores." },
+            { id: 11, title: "Micro-SaaS for Niche Markets", category: "SaaS", growth: "+45%", volume: "1.8M", tag: "Rising", desc: "Small, focused software solutions solving specific problems for a narrow audience.", insight: "Lower CAC and higher loyalty in specialized workflows." },
+            { id: 12, title: "SaaS Spend Management", category: "SaaS", growth: "+58%", volume: "320K", tag: "Steady", desc: "Internal tools for enterprises to track and optimize their software subscriptions.", insight: "Economic efficiency is a top priority for CFOs right now." },
+            { id: 13, title: "Headless SaaS Architecture", category: "SaaS", growth: "+71%", volume: "550K", tag: "Trending", desc: "API-first software that separates the backend logic from the frontend UI.", insight: "Enables developers to build custom experiences on top of robust backends." },
+            { id: 14, title: "Edge AI Computing", category: "Technology", growth: "+88%", volume: "420K", tag: "Explosive", desc: "Processing AI algorithms locally on the device rather than the cloud.", insight: "Privacy and latency requirements are driving hardware-software co-design." },
+            { id: 15, title: "Cyber Resilience Platforms", category: "Technology", growth: "+65%", volume: "310K", tag: "Rising", desc: "Integrated systems for threat detection, response, and automated recovery.", insight: "Shift from 'if' to 'when' in enterprise security strategy." },
+            { id: 16, title: "Usage-Based Billing Infrastructure", category: "SaaS", growth: "+74%", volume: "280K", tag: "Hot", desc: "Pricing models and infrastructure that charge based on actual consumption.", insight: "Aligns cost with value; complex to implement but preferred by customers." },
+            { id: 17, title: "AI-Powered Revenue Operations", category: "SaaS", growth: "+92%", volume: "190K", tag: "Explosive", desc: "Using AI to unify sales, marketing, and success data for predictable growth.", insight: "Clean data is the bottleneck; tools that automate data entry win." },
+            { id: 18, title: "Collaborative Intelligence Tools", category: "SaaS", growth: "+56%", volume: "1.1M", tag: "Steady", desc: "Software that facilitates human-AI collaboration in creative and technical workflows.", insight: "UX is the differentiator; focus on the feedback loop between human and AI." },
+            { id: 24, title: "AI Sales Enablement Platforms", category: "SaaS", growth: "+105%", volume: "250K", tag: "Explosive", desc: "Tools using AI to automate sales tasks, personalize outreach, and predict deal outcomes.", insight: "Sales teams are rapidly adopting AI to boost productivity and conversion rates." },
+            { id: 25, title: "Vertical AI for SMBs", category: "SaaS", growth: "+80%", volume: "700K", tag: "Hot", desc: "AI solutions tailored for specific small and medium business industries (e.g., AI for local restaurants).", insight: "SMBs seek industry-specific AI that solves their unique pain points without heavy customization." },
+            { id: 26, title: "Composable SaaS Platforms", category: "SaaS", growth: "+68%", volume: "480K", tag: "Trending", desc: "Modular SaaS components that can be assembled and reassembled to create custom business applications.", insight: "Enterprises are moving away from monolithic systems towards flexible, API-first architectures." },
+            { id: 27, title: "API-First Business Process Automation", category: "SaaS", growth: "+77%", volume: "600K", tag: "Hot", desc: "SaaS tools providing robust APIs for integrating and automating complex business workflows across different systems.", insight: "The rise of microservices and interconnected systems drives demand for seamless API integration." },
+            { id: 28, title: "Embedded Analytics in SaaS", category: "SaaS", growth: "+62%", volume: "950K", tag: "Rising", desc: "Integrating powerful data analytics and visualization directly into SaaS applications for end-users.", insight: "Users expect immediate, actionable insights within their daily tools, reducing the need for separate BI platforms." },
+            { id: 29, title: "Augmented Reality (AR) Try-on", category: "E-commerce", growth: "+84%", volume: "1.1M", tag: "Hot", desc: "Virtual fitting rooms and product placement using smartphone cameras.", insight: "Reduces return rates by up to 30% in fashion and furniture." },
+            { id: 30, title: "Re-commerce & Resale Tech", category: "E-commerce", growth: "+92%", volume: "2.5M", tag: "Explosive", desc: "Platforms facilitating the buying and selling of pre-owned goods.", insight: "Gen Z is driving the circular economy; trust and authentication are key." },
+            { id: 31, title: "Hyper-Personalized Subscriptions", category: "E-commerce", growth: "+55%", volume: "700K", tag: "Steady", desc: "Subscription services that use data to curate specific product boxes.", insight: "High churn is the enemy; use AI to predict and prevent cancellations." },
+            { id: 32, title: "Voice-Activated Shopping", category: "E-commerce", growth: "+40%", volume: "1.8M", tag: "Rising", desc: "Purchasing items through smart speakers and voice assistants.", insight: "Optimizing for conversational search queries is a new SEO frontier." },
+            { id: 33, title: "DTC Brand Analytics", category: "E-commerce", growth: "+63%", volume: "520K", tag: "Trending", desc: "Specialized tools for direct-to-consumer brands to track LTV and CAC.", insight: "First-party data is gold in a post-cookie world." },
+            { id: 34, title: "AI-Driven Medical Imaging", category: "Health", growth: "+112%", volume: "450K", tag: "Explosive", desc: "Using computer vision to detect anomalies in X-rays, MRIs, and CT scans.", insight: "Radiology is the primary entry point; accuracy and FDA approval are critical." },
+            { id: 35, title: "Decentralized Clinical Trials", category: "Health", growth: "+74%", volume: "310K", tag: "Hot", desc: "Technology enabling remote participation in clinical research studies.", insight: "Reduces patient burden and increases diversity in clinical data." },
+            { id: 36, title: "Digital Therapeutics (DTx)", category: "Health", growth: "+95%", volume: "680K", tag: "Explosive", desc: "Evidence-based software interventions to treat medical conditions.", insight: "Integration with traditional pharmacy benefit managers is the next hurdle." },
+            { id: 37, title: "Personalized Genomics", category: "Health", growth: "+58%", volume: "1.2M", tag: "Rising", desc: "Tailoring medical treatments based on an individual's genetic profile.", insight: "Transitioning from consumer ancestry to clinical preventative health." },
+            { id: 38, title: "Smart Prosthetics & Exoskeletons", category: "Health", growth: "+46%", volume: "190K", tag: "Steady", desc: "AI-powered robotic limbs and mobility aids for rehabilitation.", insight: "Advances in battery tech and lightweight materials are driving adoption." },
+            { id: 39, title: "DeFi 2.0 & Liquidity Management", category: "Finance", growth: "+108%", volume: "560K", tag: "Explosive", desc: "Next-gen decentralized finance protocols focused on capital efficiency and security.", insight: "Institutional adoption of DeFi is driving a shift toward regulated liquidity pools." },
+            { id: 40, title: "ESG & Carbon Credit Fintech", category: "Finance", growth: "+85%", volume: "420K", tag: "Hot", desc: "Platforms for tracking carbon footprints and trading verified carbon credits.", insight: "New sustainability reporting mandates are forcing corporations to adopt digital ESG tools." },
+            { id: 41, title: "AI-Powered Wealth Management", category: "Finance", growth: "+76%", volume: "1.4M", tag: "Rising", desc: "Using AI to provide personalized investment strategies and automated portfolio rebalancing.", insight: "Millennials and Gen Z prefer algorithmic advisors over traditional wealth managers." },
+            { id: 42, title: "Real-Time B2B Payment Rails", category: "Finance", growth: "+62%", volume: "890K", tag: "Steady", desc: "Infrastructure for instantaneous business-to-business settlements and cross-border transfers.", insight: "The shift away from legacy SWIFT messaging is creating a multi-billion dollar opportunity." },
+            { id: 43, title: "RegTech & Automated Compliance", category: "Finance", growth: "+92%", volume: "240K", tag: "Hot", desc: "AI tools that automate KYC, AML, and real-time regulatory reporting for fintechs.", insight: "Regulatory pressure is increasing; compliance is transitioning from a cost center to a competitive advantage." },
+            { id: 44, title: "Biometric Authentication in Payments", category: "Finance", growth: "+78%", volume: "1.5M", tag: "Hot", desc: "Replacing passwords with fingerprints and facial recognition for secure transactions.", insight: "Security and convenience are paramount for mobile wallet adoption." },
+            { id: 45, title: "Neobanking for the Creator Economy", category: "Finance", growth: "+115%", volume: "2.2M", tag: "Explosive", desc: "Digital banks tailored to the unique income streams and tax needs of creators.", insight: "Vertical-specific banking reduces churn and increases average revenue per user." },
+            { id: 46, title: "Fractional Real Estate Investing", category: "Finance", growth: "+64%", volume: "890K", tag: "Rising", desc: "Allowing retail investors to buy shares of commercial and residential property.", insight: "Lowering entry barriers democratizes real estate as an asset class." },
+            { id: 47, title: "Algorithmic Crypto Asset Management", category: "Finance", growth: "+92%", volume: "350K", tag: "Hot", desc: "Automated strategies for rebalancing and yield farming across decentralized protocols.", insight: "Complexity is the barrier; abstraction through automation is the solution." },
+            { id: 48, title: "Zero-Knowledge Proofs for KYC", category: "Finance", growth: "+130%", volume: "180K", tag: "Explosive", desc: "Verifying identity and creditworthiness without sharing sensitive underlying data.", insight: "Privacy-preserving compliance is the new standard for digital finance." },
+            { id: 49, title: "Mental Health AI Chatbots", category: "Health", growth: "+88%", volume: "2.1M", tag: "Hot", desc: "AI-driven conversational agents providing cognitive behavioral therapy (CBT).", insight: "Addresses the global shortage of mental health professionals." },
+            { id: 50, title: "Longevity & Anti-Aging Tech", category: "Health", growth: "+45%", volume: "1.2M", tag: "Steady", desc: "Biotech and software for monitoring biological age and extending lifespan.", insight: "High-net-worth individuals are early adopters." },
+            { id: 51, title: "FemTech Solutions", category: "Health", growth: "+72%", volume: "3.5M", tag: "Rising", desc: "Tech-driven products for women's health, including fertility and menopause.", insight: "A historically underserved market with massive potential." },
+            { id: 52, title: "VR in Physical Therapy", category: "Health", growth: "+64%", volume: "500K", tag: "Trending", desc: "Using virtual reality to gamify rehabilitation exercises and improve adherence.", insight: "Gamification significantly improves the completion rate of recovery programs." },
+            { id: 53, title: "Smart Wearables for Sleep Optimization", category: "Health", growth: "+58%", volume: "4.8M", tag: "Stable", desc: "Advanced sensors and AI to track sleep stages and provide improvement plans.", insight: "The 'sleep economy' is booming as stress levels rise globally." },
+            { id: 59, title: "AI-Powered Customer Onboarding", category: "SaaS", growth: "+110%", volume: "380K", tag: "Explosive", desc: "Automating and personalizing the user onboarding process using AI to reduce churn.", insight: "First impressions are critical; AI ensures users quickly find value and adopt features." },
+            { id: 60, title: "Hyper-automation Platforms", category: "SaaS", growth: "+95%", volume: "1.5M", tag: "Hot", desc: "Combining RPA, AI, ML, and process mining to automate complex business processes end-to-end.", insight: "Enterprises are seeking efficiency gains across all departments, driving demand for integrated automation." },
+            { id: 61, title: "Vertical SaaS for Niche Services", category: "SaaS", growth: "+70%", volume: "2.1M", tag: "Rising", desc: "Highly specialized SaaS solutions for underserved micro-verticals (e.g., software for dog groomers, independent artists).", insight: "Deep industry expertise allows for premium pricing and strong customer loyalty in fragmented markets." },
+            { id: 62, title: "Product-Led Growth (PLG) Tools", category: "SaaS", growth: "+88%", volume: "900K", tag: "Trending", desc: "Software designed to facilitate user acquisition, activation, and retention primarily through product usage.", insight: "The shift from sales-led to product-led strategies requires robust analytics and in-app guidance." },
+            { id: 63, title: "SaaS Security & Compliance Suites", category: "SaaS", growth: "+65%", volume: "750K", tag: "Steady", desc: "Integrated platforms helping SaaS companies manage security vulnerabilities and regulatory compliance (e.g., SOC 2, GDPR).", insight: "As SaaS becomes mission-critical, security and compliance are non-negotiable for enterprise adoption." },
+            { id: 64, title: "Low-Code Enterprise Automation", category: "Technology", growth: "+72%", volume: "1.1M", tag: "Rising", desc: "Tools allowing business units to automate internal workflows without IT backlogs.", insight: "Ease of integration with legacy systems is the primary selling point." },
+            { id: 65, title: "Private 5G Networking", category: "Technology", growth: "+55%", volume: "320K", tag: "Steady", desc: "Dedicated cellular networks for industrial campuses and smart factories.", insight: "Data sovereignty and low latency are driving adoption in manufacturing." },
+            { id: 66, title: "Autonomous Robotics Systems", category: "Technology", growth: "+84%", volume: "540K", tag: "Hot", desc: "Mobile robots for warehouse logistics and last-mile delivery.", insight: "Labor shortages in logistics are making the ROI for robotics more attractive." },
+            { id: 67, title: "Zero-Trust Security Architecture", category: "Technology", growth: "+91%", volume: "880K", tag: "Explosive", desc: "Security models that require strict identity verification for every user and device.", insight: "The shift to hybrid work has made perimeter-based security obsolete." },
+            { id: 68, title: "Distributed Cloud Infrastructure", category: "Technology", growth: "+63%", volume: "1.4M", tag: "Trending", desc: "Spreading cloud services to different physical locations while being managed centrally.", insight: "Compliance with local data residency laws is a major driver for distributed cloud." }
+        ];
+        const resources = [
+            { id: 70, title: "Startup School Video Library", type: "video", icon: "fa-video", desc: "Open YC's maintained list of Startup School video lessons.", url: "https://www.ycombinator.com/blog/startup-school-videos" },
+            { id: 71, title: "How to Talk to Users", type: "video", icon: "fa-video", desc: "Customer interview guidance from Gustaf Alstromer's Startup School talk.", url: "https://www.ycombinator.com/people/gustaf-alstromer" },
+            { id: 72, title: "How to Get and Evaluate Startup Ideas", type: "video", icon: "fa-video", desc: "Learn how YC recommends finding and testing startup ideas.", url: "https://www.ycombinator.com/blog/startup-school-videos" },
+            { id: 73, title: "How to Build a Minimum Viable Product", type: "video", icon: "fa-video", desc: "MVP advice for learning quickly before overbuilding.", url: "https://www.ycombinator.com/people/michael-seibel" },
+            { id: 74, title: "How to Get Your First Customers", type: "video", icon: "fa-video", desc: "Practical lessons on reaching and learning from early customers.", url: "https://www.ycombinator.com/people/gustaf-alstromer" },
+            { id: 75, title: "Startup Business Models and Pricing", type: "video", icon: "fa-video", desc: "Guidance on picking a model and thinking through pricing.", url: "https://www.ycombinator.com/blog/startup-school-videos" },
+            { id: 76, title: "How Startup Fundraising Works", type: "video", icon: "fa-video", desc: "Early-stage fundraising basics from YC's Startup School videos.", url: "https://www.ycombinator.com/people/brad-flora" },
+            { id: 77, title: "The Best Way To Launch Your Startup", type: "video", icon: "fa-video", desc: "Launch advice for getting real feedback from the market.", url: "https://www.ycombinator.com/blog/startup-school-week-4-recap-kat-manalac-and-gustaf-alstromer/" },
+            { id: 13, title: "Jobs to be Done Framework", type: "article", icon: "fa-file-alt", desc: "Understanding the underlying customer needs that drive product purchase.", url: "https://hbr.org/2016/09/know-your-customers-jobs-to-be-done" },
+            { id: 7, title: "Customer Discovery Guide", type: "article", icon: "fa-file-alt", desc: "Effective customer interviews.", url: "https://steveblank.com/category/customer-development/" },
+            { id: 9, title: "Validate your Startup Idea", type: "article", icon: "fa-file-alt", desc: "How to test your hypothesis before building.", url: "https://leanstack.com/books/runninglean" },
+            { id: 10, title: "Blue Ocean Strategy", type: "article", icon: "fa-file-alt", desc: "Creating uncontested market space.", url: "https://www.blueoceanstrategy.com/" },
+            { id: 11, title: "The Mom Test", type: "article", icon: "fa-file-alt", desc: "How to talk to customers and learn if your business is a good idea when everyone is lying to you.", url: "https://www.momtestbook.com/" },
+            { id: 14, title: "Pretotyping vs Prototyping", type: "article", icon: "fa-file-alt", desc: "Testing market desirability before investing in technical feasibility.", url: "https://www.pretotyping.org/" },
+            { id: 15, title: "The First 1000 Users", type: "article", icon: "fa-file-alt", desc: "Tactics and case studies on how to get initial traction for your idea.", url: "https://www.lennysnewsletter.com/p/how-the-biggest-consumer-apps-got" },
+            { id: 1, title: "The Lean Startup", type: "book", icon: "fa-book", desc: "How entrepreneurs use continuous innovation.", url: "https://www.amazon.com/Lean-Startup-Entrepreneurs-Continuous-Innovation/dp/0307887898" },
+            { id: 3, title: "Canva", type: "tool", icon: "fa-tools", desc: "Create professional pitch decks.", url: "https://www.canva.com" },
+            { id: 4, title: "Business Model Canvas", type: "tool", icon: "fa-file-invoice", desc: "Map out key business components.", url: "https://www.strategyzer.com/canvas/business-model-canvas" },
+            { id: 5, title: "Y Combinator Startup School", type: "course", icon: "fa-graduation-cap", desc: "Free comprehensive startup course.", url: "https://www.startupschool.org" },
+            { id: 6, title: "Zero to One", type: "book", icon: "fa-book", desc: "Notes on startups by Peter Thiel.", url: "https://www.amazon.com/Zero-One-Notes-Startups-Future/dp/0804139296" },
+            { id: 8, title: "Figma", type: "tool", icon: "fa-tools", desc: "Design prototypes to test with users.", url: "https://www.figma.com" },
+            { id: 29, title: "Google Analytics", type: "tool", icon: "fa-chart-bar", desc: "Track website traffic and user behavior.", url: "https://analytics.google.com/" },
+            { id: 30, title: "Hotjar", type: "tool", icon: "fa-fire", desc: "Heatmaps, recordings, and surveys for user insights.", url: "https://www.hotjar.com/" },
+            { id: 32, title: "Slack", type: "tool", icon: "fa-slack", desc: "Team communication and collaboration.", url: "https://slack.com/" },
+            { id: 33, title: "Trello", type: "tool", icon: "fa-trello", desc: "Visual project management and task tracking.", url: "https://trello.com/" },
+            { id: 35, title: "Airtable", type: "tool", icon: "fa-table", desc: "Flexible database-spreadsheet hybrid.", url: "https://airtable.com/" },
+            { id: 36, title: "Stripe", type: "tool", icon: "fa-credit-card", desc: "Online payment processing for businesses.", url: "https://stripe.com/" },
+            { id: 37, title: "Intercom", type: "tool", icon: "fa-comments", desc: "Customer messaging platform for sales, marketing, and support.", url: "https://www.intercom.com/" },
+            { id: 38, title: "Miro", type: "tool", icon: "fa-chalkboard", desc: "Online collaborative whiteboard platform.", url: "https://miro.com/" },
+            { id: 39, title: "Product Management for Founders", type: "course", icon: "fa-graduation-cap", desc: "Master product strategy and roadmapping.", url: "https://www.udemy.com/topic/product-management/" },
+            { id: 40, title: "Digital Marketing Mastery", type: "course", icon: "fa-graduation-cap", desc: "Acquire users through digital channels.", url: "https://digitalgarage.withgoogle.com/" },
+            { id: 43, title: "UX Design Fundamentals", type: "course", icon: "fa-graduation-cap", desc: "Create intuitive user experiences.", url: "https://www.interaction-design.org/courses/ux-design-fundamentals" },
+            { id: 44, title: "Scaling Your SaaS", type: "course", icon: "fa-graduation-cap", desc: "Grow from traction to sustainable business.", url: "https://www.saastr.com/blog/" },
+            { id: 46, title: "Data Analytics for Business", type: "course", icon: "fa-graduation-cap", desc: "Turn data into actionable insights.", url: "https://www.coursera.org/learn/data-analytics-business" },
+            { id: 47, title: "IP for Tech Startups", type: "course", icon: "fa-graduation-cap", desc: "Protect your innovations and trademarks.", url: "https://www.uspto.gov/learning-and-resources/startup-resources" },
+            { id: 48, title: "Fundraising Masterclass", type: "course", icon: "fa-graduation-cap", desc: "Strategies for raising capital.", url: "https://www.ycombinator.com/library/4A-fundraising-process" },
+            { id: 80, title: "Financial Modeling for Startups", type: "course", icon: "fa-graduation-cap", desc: "Learn to build financial projections and models.", url: "https://www.udemy.com/course/financial-modeling-for-startups/" },
+            { id: 81, title: "Growth Hacking Strategies", type: "course", icon: "fa-graduation-cap", desc: "Proven tactics for rapid user acquisition.", url: "https://www.growthhackers.com/courses" },
+            { id: 82, title: "Agile Product Development", type: "course", icon: "fa-graduation-cap", desc: "Master scrum and agile methodologies.", url: "https://www.atlassian.com/agile" },
+            { id: 83, title: "Sales for Non-Sales Founders", type: "course", icon: "fa-graduation-cap", desc: "Closing deals without being 'salesy'.", url: "https://www.saastr.com/sales-for-founders/" }
+            ,
+            { id: 49, title: "Crossing the Chasm", type: "book", icon: "fa-book", desc: "Marketing and selling disruptive products.", url: "https://www.amazon.com/Crossing-Chasm-Marketing-Disruptive-Mainstream/dp/0060517123" },
+            { id: 50, title: "The Innovator's Dilemma", type: "book", icon: "fa-book", desc: "When new technologies cause great firms to fail.", url: "https://www.amazon.com/Innovators-Dilemma-When-New-Technologies/dp/1633691780" },
+            { id: 51, title: "Good to Great", type: "book", icon: "fa-book", desc: "Why some companies make the leap... and others don't.", url: "https://www.amazon.com/Good-Great-Some-Companies-Others/dp/0066620996" },
+            { id: 52, title: "Start with Why", type: "book", icon: "fa-book", desc: "How great leaders inspire everyone to take action.", url: "https://www.amazon.com/Start-Why-Leaders-Inspire-Everyone/dp/1591846447" },
+            { id: 53, title: "The Lean Product Playbook", type: "book", icon: "fa-book", desc: "How to innovate with as little waste as possible.", url: "https://www.amazon.com/Lean-Product-Playbook-Innovate-Customers/dp/1118960874" },
+            { id: 54, title: "Inspired: How to Create Products Customers Love", type: "book", icon: "fa-book", desc: "Building technology products that customers love.", url: "https://www.amazon.com/Inspired-Create-Products-Customers-Love/dp/1119387507" },
+            { id: 55, title: "Contagious: How to Build Word of Mouth in the Digital Age", type: "book", icon: "fa-book", desc: "Making products and ideas catch on.", url: "https://www.amazon.com/Contagious-Things-Catch-Joseph-Berger/dp/1451686579" },
+            { id: 57, title: "The Hard Thing About Hard Things", type: "book", icon: "fa-book", desc: "Building a business when there are no easy answers.", url: "https://www.amazon.com/Hard-Thing-About-Things-Building/dp/0062273205" },
+            { id: 58, title: "Traction: How Any Startup Can Achieve Explosive Customer Growth", type: "book", icon: "fa-book", desc: "A startup guide to getting customers.", url: "https://www.amazon.com/Traction-Startup-Achieve-Explosive-Customer/dp/0976339609" },
+        ];
+        async function fetchValidations() {
+            try {
+                const response = await fetch('/api/validations');
+                validations = await response.json();
+                updateDashboardUI();
+            } catch (err) {
+                console.error("Failed to fetch from MongoDB, falling back to local storage", err);
+                validations = JSON.parse(localStorage.getItem('ideaValidations') || '[]');
+                updateDashboardUI();
+            }
+        }
+
+        function escapeHtml(str) { if (!str) return ''; return str.replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[m]); }
+        function calculateScore(title, desc, category, audience, marketTrendKeyword = '') {
+            const text = (title + " " + desc).toLowerCase();
+            let demand = 65, competition = 55, innovation = 70, trendImpact = 0;
+            let trendName = "Standard Market";
+
+            // Existing scoring logic
+            if (text.includes("ai") || text.includes("machine learning") || text.includes("artificial intelligence")) innovation += 15;
+            if (text.includes("sustainable") || text.includes("eco-friendly")) demand += 12;
+            if (category === "Technology") { demand += 5; competition += 8; innovation += 5; }
+            if (category === "E-commerce") { demand += 8; competition += 10; }
+            if (category === "Health") { demand += 10; innovation += 8; }
+            if (audience && audience.toLowerCase().includes("small business")) demand += 8;
+
+            // Trend impact based on idea content
+            const trendCandidates = [
+                { name: "Artificial Intelligence", keywords: ["ai", "artificial intelligence", "machine learning", "ml", "llm", "gpt", "generative"], impact: 15, innovation: 8 },
+                { name: "Sustainability", keywords: ["sustainability", "sustainable", "eco-friendly", "green", "carbon", "renewable", "climate"], impact: 12, demand: 6 },
+                { name: "Web3/Blockchain", keywords: ["blockchain", "web3", "crypto", "decentralized", "nft", "smart contract"], impact: 10, innovation: 5 },
+                { name: "Immersive Tech", keywords: ["metaverse", "virtual reality", "vr", "augmented reality", "ar", "spatial"], impact: 8, innovation: 6 },
+                { name: "Cloud/SaaS", keywords: ["saas", "subscription", "platform as a service", "cloud native"], impact: 8, demand: 4 },
+                { name: "Fintech", keywords: ["fintech", "payments", "financial services", "banking", "lending", "defi"], impact: 10, demand: 5 },
+                { name: "Digital Health", keywords: ["health", "wellness", "telehealth", "biotech", "mental health", "medtech"], impact: 9, demand: 4, innovation: 3 },
+                { name: "Automation", keywords: ["automation", "workflow", "productivity", "no-code", "low-code", "rpa"], impact: 7, demand: 3 },
+                { name: "Platform Economy", keywords: ["marketplace", "peer-to-peer", "sharing economy", "gig economy"], impact: 6, competition: 3 },
+                { name: "EdTech", keywords: ["education", "learning", "upskilling", "tutoring", "training", "online course"], impact: 7, demand: 4 },
+                { name: "Cybersecurity", keywords: ["security", "cyber", "privacy", "protection", "encryption", "zero trust"], impact: 11, demand: 6 },
+                { name: "E-commerce", keywords: ["direct-to-consumer", "dtc", "retail", "shopping", "logistics", "delivery"], impact: 5, competition: 5 }
+            ];
+
+            trendCandidates.forEach(trend => {
+                if (trend.keywords.some(keyword => text.includes(keyword))) {
+                    if (trend.impact > trendImpact) {
+                        trendImpact = trend.impact;
+                        trendName = trend.name;
+                    }
+                    demand += trend.demand || 0;
+                    innovation += trend.innovation || 0;
+                    competition += trend.competition || 0;
+                }
+            });
+
+            // If the user explicitly adds a market trend keyword, use it as a fallback or boost
+            const trendText = marketTrendKeyword.trim().toLowerCase();
+            if (trendText) {
+                if (trendText.includes("ai") || trendText.includes("artificial intelligence") || trendText.includes("machine learning")) {
+                    trendImpact = Math.max(trendImpact, 15);
+                    trendName = "AI (Custom Keyword)";
+                    innovation += 5;
+                } else if (trendText.includes("sustainability") || trendText.includes("eco-friendly")) {
+                    trendImpact = Math.max(trendImpact, 12);
+                    trendName = "Sustainability (Custom Keyword)";
+                    demand += 5;
+                } else if (trendText.includes("web3") || trendText.includes("blockchain") || trendText.includes("crypto")) {
+                    trendImpact = Math.max(trendImpact, 10);
+                    trendName = "Web3 (Custom Keyword)";
+                    innovation += 3;
+                } else if (trendText.includes("metaverse") || trendText.includes("virtual reality") || trendText.includes("vr")) {
+                    trendImpact = Math.max(trendImpact, 8);
+                    trendName = "Metaverse (Custom Keyword)";
+                }
+            }
+
+            demand = Math.min(98, Math.max(35, demand));
+            competition = Math.min(92, Math.max(25, competition));
+            innovation = Math.min(99, Math.max(40, innovation));
+            const compAdjusted = 100 - competition;
+            let overall = (demand * 0.4) + (compAdjusted * 0.25) + (innovation * 0.35);
+            overall += trendImpact * 0.5; // Apply trend impact to overall score
+            overall = Math.min(99, Math.max(20, Math.round(overall)));
+            return { overall, demand, competition, innovation, trendImpact, trendName }; // Return trendImpact and trendName
+        }
+        function getRiskLevel(score) { if (score >= 70) return { text: 'Low', class: 'risk-low' }; if (score >= 50) return { text: 'Medium', class: 'risk-medium' }; return { text: 'High', class: 'risk-high' }; }
+        function getValidationStatus(score) { if (score >= 80) return 'Validated'; if (score >= 60) return 'Review'; return 'Needs Work'; }
+        function saveToLocal() { localStorage.setItem('ideaValidations', JSON.stringify(validations)); }
+
+        let latestValidationIdea = null;
+        let indiaEcoMap = null;
+        let indiaDomesticLayers = [];
+        let indiaForeignLayers = [];
+
+        let validationSearchTerm = '';
+        let validationCategoryFilter = 'all';
+
+        function updateDashboardUI() {
+            const total = validations.length;
+            document.getElementById('totalCount').innerText = total;
+            let totalScore = 0, strongCount = 0, sumDemand = 0, sumInnov = 0, sumComp = 0;
+            validations.forEach(v => {
+                totalScore += v.score;
+                if (v.score >= 80) strongCount++;
+                sumDemand += v.demand || 0;
+                sumInnov += v.innovation || 0;
+                sumComp += v.competition || 0;
+            });
+            const avg = total ? Math.round(totalScore / total) : 0;
+            document.getElementById('avgScore').innerText = avg;
+            document.getElementById('strongCount').innerText = strongCount;
+            document.getElementById('successRate').innerText = total ? `${Math.round((strongCount / total) * 100)}%` : '0%';
+            // Update metric cards
+            document.getElementById('avgDemand').innerText = total ? Math.round(sumDemand / total) : 0;
+            document.getElementById('avgInnovation').innerText = total ? Math.round(sumInnov / total) : 0;
+            document.getElementById('avgCompetition').innerText = total ? Math.round(sumComp / total) : 0;
+            renderValidationCards();
+            updateCharts();
+            updateProfileStats();
+        }
+        function renderValidationCards() {
+            const validationGrid = document.getElementById('validationGrid');
+
+            const filtered = validations.filter(v => {
+                const matchesSearch = v.title.toLowerCase().includes(validationSearchTerm.toLowerCase());
+                const matchesCategory = validationCategoryFilter === 'all' || v.category === validationCategoryFilter;
+                return matchesSearch && matchesCategory;
+            });
+
+            if (!filtered.length) {
+                validationGrid.innerHTML = `
+                <div class="history-empty">
+                    <i class="fas fa-folder-open" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.3;"></i>
+                    <p>${validations.length ? 'No matches found for your filters.' : 'No validations yet. Start your first validation!'}</p>
+                </div>`;
+                return;
+            }
+            validationGrid.innerHTML = `
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Idea</th>
+                            <th>Category</th>
+                            <th>Audience</th>
+                            <th>Date</th>
+                            <th>Score</th>
+                            <th>Risk</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${filtered.map((v, index) => {
+                const risk = getRiskLevel(v.score);
+                const status = getValidationStatus(v.score);
+                const audience = v.audience || v.targetAudience || 'General';
+                return `
+                            <tr>
+                                <td class="history-id">${index + 1}</td>
+                                <td>
+                                    <div class="history-idea-title">${escapeHtml(v.title)}</div>
+                                    ${v.marketTrendKeyword ? `<div class="history-muted"><i class="fas fa-chart-line"></i> ${escapeHtml(v.marketTrendKeyword)} (+${v.trendImpact || 0}%)</div>` : ''}
+                                </td>
+                                <td>${escapeHtml(v.category)}</td>
+                                <td>${escapeHtml(audience)}</td>
+                                <td>${escapeHtml(v.date)}</td>
+                                <td class="history-score">${v.score}%</td>
+                                <td><span class="risk-badge ${risk.class}">${risk.text}</span></td>
+                                <td>
+                                    <select class="status-select" aria-label="Validation status">
+                                        <option${status === 'Validated' ? ' selected' : ''}>Validated</option>
+                                        <option${status === 'Review' ? ' selected' : ''}>Review</option>
+                                        <option${status === 'Needs Work' ? ' selected' : ''}>Needs Work</option>
+                                    </select>
+                                </td>
+                                <td>
+                                    <div class="history-action-cell">
+                                        <button class="history-action-btn export" onclick="exportSingleCSV(${v.id})">Save</button>
+                                        <button class="history-action-btn delete" onclick="deleteValidation(${v.id})">Delete</button>
+                                    </div>
+                                </td>
+                            </tr>`;
+            }).join('')}
+                    </tbody>
+                </table>`;
+        }
+        function updateCharts() {
+            const radarCtx = document.getElementById('radarChart').getContext('2d');
+            const trendCtx = document.getElementById('trendChart').getContext('2d');
+            let avgDemand = 65, avgComp = 55, avgInnov = 70;
+            if (validations.length) {
+                avgDemand = validations.reduce((s, v) => s + (v.demand || 65), 0) / validations.length;
+                avgComp = validations.reduce((s, v) => s + (v.competition || 55), 0) / validations.length;
+                avgInnov = validations.reduce((s, v) => s + (v.innovation || 70), 0) / validations.length;
+            }
+            if (radarChart) radarChart.destroy();
+            radarChart = new Chart(radarCtx, { type: 'radar', data: { labels: ['Market Demand', 'Innovation', 'Low Competition'], datasets: [{ label: 'Your Portfolio', data: [avgDemand, avgInnov, 100 - avgComp], backgroundColor: 'rgba(99,102,241,0.2)', borderColor: '#6366f1', pointBackgroundColor: '#6366f1' }] }, options: { responsive: true, maintainAspectRatio: true, scales: { r: { min: 0, max: 100 } } } });
+            const recentScores = validations.slice(0, 5).reverse().map(v => v.score);
+            const recentDates = validations.slice(0, 5).reverse().map(v => v.date);
+            if (trendChart) trendChart.destroy();
+            trendChart = new Chart(trendCtx, { type: 'line', data: { labels: recentDates.length ? recentDates : ['Week 1', 'Week 2', 'Week 3'], datasets: [{ label: 'Validation Score', data: recentScores.length ? recentScores : [65, 70, 75], borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,0.1)', fill: true }] }, options: { responsive: true, maintainAspectRatio: true, scales: { y: { min: 0, max: 100 } } } });
+        }
+        function updateProfileStats() {
+            const total = validations.length;
+            const avg = total ? Math.round(validations.reduce((s, v) => s + v.score, 0) / total) : 0;
+            document.getElementById('profileTotalValidations').innerText = total;
+            document.getElementById('profileAvgScore').innerText = avg;
+            let join = localStorage.getItem('joinDate');
+            if (!join) { join = new Date().toLocaleDateString(); localStorage.setItem('joinDate', join); }
+            document.getElementById('profileJoinDate').innerText = join;
+        }
+        function loadProfileUI() {
+            document.getElementById('fullName').value = localStorage.getItem('fullName') || '';
+            document.getElementById('email').value = localStorage.getItem('email') || '';
+            document.getElementById('bio').value = localStorage.getItem('bio') || '';
+            document.getElementById('industry').value = localStorage.getItem('industry') || 'Technology';
+            document.getElementById('experience').value = localStorage.getItem('experience') || 'Beginner';
+            const name = localStorage.getItem('fullName') || 'User';
+            const initials = name.substring(0, 2).toUpperCase();
+            document.getElementById('profileAvatar').textContent = initials;
+            document.getElementById('profileAvatarLarge').textContent = initials;
+            document.querySelectorAll('.user-avatar').forEach(el => el.textContent = initials);
+        }
+        // Delete & Undo
+        window.deleteValidation = function (id) {
+            const idea = validations.find(v => v.id == id);
+            if (!idea) return;
+            pendingDeleteId = id;
+            document.getElementById('deleteIdeaTitle').innerText = idea.title;
+            document.getElementById('deleteIdeaCategory').innerText = idea.category;
+            document.getElementById('deleteIdeaScore').innerHTML = `Score: ${idea.score}%`;
+            document.getElementById('deleteConfirmModal').classList.add('active');
+        };
+        function closeDeleteModal() { document.getElementById('deleteConfirmModal').classList.remove('active'); pendingDeleteId = null; }
+        window.executeDelete = function () {
+            if (pendingDeleteId === null) return;
+            const index = validations.findIndex(v => v.id == pendingDeleteId);
+            if (index === -1) { closeDeleteModal(); return; }
+            if (deleteUndoTimer) clearTimeout(deleteUndoTimer);
+            lastDeletedValidation = { ...validations[index] };
+            lastDeletedIndex = index;
+
+            // Delete from MongoDB
+            fetch(`/api/validations/${pendingDeleteId}`, {
+                method: 'DELETE'
+            }).then(response => {
+                if (!response.ok) throw new Error('Failed to delete validation from server');
+                validations.splice(index, 1);
+                saveToLocal();
+                updateDashboardUI();
+            }).catch(err => {
+                console.warn("Database sync failed, deleted locally instead:", err);
+                validations.splice(index, 1);
+                saveToLocal();
+                updateDashboardUI();
+            });
+
+            closeDeleteModal();
+            const notif = document.getElementById('undoNotification');
+            notif.style.display = 'flex';
+            deleteUndoTimer = setTimeout(() => { lastDeletedValidation = null; lastDeletedIndex = -1; notif.style.display = 'none'; }, UNDO_TIMEOUT);
+            pendingDeleteId = null;
+        };
+        window.undoDelete = function () {
+            if (deleteUndoTimer) clearTimeout(deleteUndoTimer);
+            if (lastDeletedValidation && lastDeletedIndex !== -1) {
+                validations.splice(lastDeletedIndex, 0, lastDeletedValidation);
+                saveToLocal();
+                updateDashboardUI();
+            }
+            lastDeletedValidation = null; lastDeletedIndex = -1;
+            document.getElementById('undoNotification').style.display = 'none';
+        };
+        function clearAllData() { if (confirm('Delete ALL validation records?')) { if (deleteUndoTimer) clearTimeout(deleteUndoTimer); validations = []; saveToLocal(); updateDashboardUI(); document.getElementById('undoNotification').style.display = 'none'; } }
+        function exportToCSV() {
+            if (!validations.length) { alert('No data to export.'); return; }
+            let csvRows = [["Date", "Title", "Category", "Target Audience", "Score", "Demand", "Innovation", "Competition"]];
+            validations.forEach(v => { csvRows.push([v.date, v.title, v.category, v.audience || '', v.score, v.demand, v.innovation, v.competition]); });
+            const csvContent = csvRows.map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("\n");
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `idea_validations_${new Date().toISOString().slice(0, 19)}.csv`;
+            link.click();
+            URL.revokeObjectURL(link.href);
+        }
+
+        window.exportSingleCSV = function (id) {
+            const v = validations.find(item => item.id == id);
+            if (!v) return;
+            const headers = ["Date", "Title", "Category", "Target Audience", "Score", "Demand", "Innovation", "Competition", "Market Trend", "Trend Impact"];
+            const data = [v.date, v.title, v.category, v.audience || v.targetAudience || 'General', v.score, v.demand, v.innovation, v.competition, v.marketTrendKeyword || 'N/A', v.trendImpact || 0];
+
+            const csvContent = [headers, data].map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("\n");
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `validation_${v.title.replace(/[^a-z0-9]/gi, '_')}.csv`;
+            link.click();
+            URL.revokeObjectURL(link.href);
+        }
+
+        // Trends & Resources
+        let currentTrendFilter = 'all';
+        function renderTrends() {
+            const filtered = currentTrendFilter === 'all' ? marketTrends : marketTrends.filter(t => t.category === currentTrendFilter);
+            document.getElementById('trendsGrid').innerHTML = filtered.map(t => `<div class="trend-card"><div class="trend-icon"><i class="fas fa-chart-line"></i></div><div class="trend-metrics"><span class="trend-badge">${t.tag}</span><span>Growth: ${t.growth}</span><span>Volume: ${t.volume}</span></div><h3 class="trend-title">${escapeHtml(t.title)}</h3><p class="trend-desc">${escapeHtml(t.desc)}</p><div style="background:#f8fafc; padding:0.75rem; border-radius:12px;"><i class="fas fa-lightbulb" style="color:#f59e0b;"></i> <strong>Insight:</strong> ${escapeHtml(t.insight)}</div><button class="btn-outline" style="width:100%; margin-top:1rem;" onclick="useTrend('${escapeHtml(t.title)}','${t.category}')"><i class="fas fa-wand-magic"></i> Validate This Idea</button></div>`).join('');
+        }
+        window.useTrend = (title, category) => { openModal(); document.getElementById('ideaTitle').value = title; document.getElementById('ideaCategory').value = category; };
+        let currentResourceType = 'all';
+        function renderResources() {
+            const filtered = currentResourceType === 'all' ? resources : resources.filter(r => r.type === currentResourceType);
+            document.getElementById('resourcesGrid').innerHTML = filtered.map(r => {
+                let actionText = 'Open Link';
+                if (r.type === 'book') actionText = 'Access Book';
+                else if (r.type === 'course') actionText = 'Start Course';
+                else if (r.type === 'tool') actionText = 'Use Tool';
+                else if (r.type === 'video') actionText = 'Open Video';
+                else if (r.type === 'article') actionText = 'Read Article';
+
+                return `<div class="resource-card"><div class="resource-icon"><i class="fas ${r.icon}"></i></div><span class="trend-badge">${r.type.toUpperCase()}</span><h3 class="resource-title">${escapeHtml(r.title)}</h3><p class="resource-desc">${escapeHtml(r.desc)}</p><a href="${r.url}" class="btn-outline" style="display:inline-flex; gap:8px; text-decoration:none;" target="_blank" rel="noopener noreferrer">${actionText} <i class="fas fa-arrow-right"></i></a></div>`;
+            }).join('');
+        }
+        // Modal & Form
+        function isGibberish(text) {
+            if (!text) return true;
+            const t = String(text).trim().toLowerCase();
+            if (t.length < 3) return true;
+
+            // Remove common punctuation
+            const cleaned = t.replace(/[0-9\W_]+/g, ' ').replace(/\s+/g, ' ').trim();
+            if (!cleaned) return true;
+
+            // Heuristics
+            // 1) Keyboard pattern check
+            const patterns = ['qwerty','asdf','zxcv','yuiop','hjkl','qaz','wsx','12345','98765'];
+            for (const p of patterns) if (t.includes(p)) return true;
+
+            // 2) Vowel ratio too low -> likely gibberish
+            const letters = cleaned.replace(/[^a-z]/g, '');
+            const vowelCount = (letters.match(/[aeiou]/g) || []).length;
+            if (letters.length > 0 && (vowelCount / letters.length) < 0.18) return true;
+
+            // 3) Too many non-letter chars
+            const nonLetterRatio = (text.length - letters.length) / text.length;
+            if (nonLetterRatio > 0.5) return true;
+
+            // 4) Repeated character sequences
+            if (/(.)\1{4,}/.test(letters)) return true;
+
+            // 5) Must contain at least one common idea keyword (fallback)
+            const keywords = ['app','platform','service','product','market','ai','machine','learning','health','finance','payment','saas','tool','solution','device','education','marketplace','community','social','research','data','automation'];
+            const hasKeyword = keywords.some(k => cleaned.includes(k));
+            if (!hasKeyword && letters.split(' ').length <= 2 && letters.length < 6) return true;
+
+            return false;
+        }
+
+        function openModal() { document.getElementById('validationModal').classList.add('active'); document.getElementById('validationForm').reset(); document.getElementById('resultBox').innerHTML = ''; document.getElementById('resultBox').classList.remove('show'); document.querySelectorAll('.form-group').forEach(g => g.classList.remove('invalid')); }
+        function closeModal() { document.getElementById('validationModal').classList.remove('active'); }
+
+        // Real-time gibberish validation
+        ['ideaTitle', 'ideaDesc', 'targetAudience', 'marketTrendKeyword'].forEach(id => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.addEventListener('input', function () {
+                const group = this.closest('.form-group');
+                if (isGibberish(this.value)) {
+                    group.classList.add('invalid');
+                } else {
+                    group.classList.remove('invalid');
+                }
+                if (id === 'ideaDesc') document.getElementById('descCount').innerText = this.value.length;
+            });
+        });
+
+        document.getElementById('validationForm')?.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const inputs = {
+                ideaTitle: document.getElementById('ideaTitle'),
+                ideaDesc: document.getElementById('ideaDesc'),
+                targetAudience: document.getElementById('targetAudience'),
+                marketTrendKeyword: document.getElementById('marketTrendKeyword')
+            };
+
+            let hasError = false;
+            for (let id in inputs) {
+                const val = inputs[id].value.trim();
+                if (isGibberish(val) || (id === 'ideaTitle' && val.length === 0) || (id === 'ideaDesc' && val.length === 0)) {
+                    inputs[id].closest('.form-group').classList.add('invalid');
+                    hasError = true;
+                }
+            }
+
+            if (hasError) {
+                // Inform user which fields are invalid (gibberish / missing)
+                showToast('Please enter a valid idea title and description. Avoid random keyboard input.', 'error');
+                return;
+            }
+
+            const title = inputs.ideaTitle.value.trim();
+            const desc = inputs.ideaDesc.value.trim();
+            const category = document.getElementById('ideaCategory').value;
+            const audience = inputs.targetAudience.value.trim();
+            const marketTrendKeyword = inputs.marketTrendKeyword?.value.trim() || '';
+
+            const { overall, demand, competition, innovation, trendImpact, trendName } = calculateScore(title, desc, category, audience, marketTrendKeyword); // Pass new input
+            const newValidation = { id: Date.now(), date: new Date().toLocaleDateString(), title, description: desc, category, score: overall, demand, competition, innovation, audience, marketTrendKeyword, trendImpact, trendName }; // Store the keyword and impact
+            latestValidationIdea = newValidation; // Store globally for dashboard redesign
+
+            // UI Feedback
+            const keywords = Array.from(new Set((desc.toLowerCase().match(/\b[a-z]{4,}\b/g) || [])));
+            const resourcePool = resources.filter(r => ['article','book','course','video', 'tool'].includes(r.type));
+
+            const scoredResources = resourcePool.map(r => {
+                const hay = (r.title + ' ' + r.desc + ' ' + (r.category || '')).toLowerCase();
+                let resScore = 0;
+                
+                // Category boost
+                if (r.category && category.toLowerCase().includes(r.category.toLowerCase())) resScore += 10;
+                
+                // Trend boost
+                if (trendName && hay.includes(trendName.toLowerCase())) resScore += 8;
+                
+                // Keyword matching
+                keywords.forEach(k => {
+                    if (hay.includes(k)) resScore += 2;
+                });
+
+                return { ...r, resScore };
+            }).filter(r => r.resScore > 0)
+              .sort((a, b) => b.resScore - a.resScore)
+              .slice(0, 3);
+
+            let recommendationsHtml = '';
+            if (scoredResources.length > 0) {
+                recommendationsHtml = `
+                    <div style="margin-top:1.5rem; padding:1.25rem; background:#f8fafc; border:1px solid #e2e8f0; border-radius:16px;">
+                        <h4 style="margin-bottom:0.75rem; color:#1e293b; font-size:0.95rem;"><i class="fas fa-graduation-cap" style="color:#6366f1;"></i> Recommended Learning Path</h4>
+                        <div style="display:flex; flex-direction:column; gap:0.75rem;">
+                            ${scoredResources.map(res => {
+                                const typeIcon = res.type === 'video' ? 'fa-play-circle' : res.type === 'article' ? 'fa-file-alt' : res.type === 'book' ? 'fa-book' : res.type === 'course' ? 'fa-chalkboard-teacher' : 'fa-tools';
+                                return `
+                                <div style="display:flex; justify-content:space-between; align-items:center; padding:0.75rem; background:white; border:1px solid #f1f5f9; border-radius:12px; transition:all 0.2s;">
+                                    <div style="max-width:75%;">
+                                        <div style="font-weight:700; font-size:0.85rem; color:#334155;"><i class="fas ${typeIcon}" style="width:18px; color:#94a3b8;"></i> ${escapeHtml(res.title)}</div>
+                                        <div style="font-size:0.75rem; color:#64748b; margin-top:2px;">${escapeHtml(res.desc.length > 80 ? res.desc.substring(0, 77) + '...' : res.desc)}</div>
+                                    </div>
+                                    <a href="${res.url}" target="_blank" class="btn-outline" style="padding:0.4rem 0.7rem; font-size:0.7rem; text-decoration:none; white-space:nowrap;">Learn More</a>
+                                </div>`;
+                            }).join('')}
+                        </div>
+                    </div>`;
+            }
+
+            // Save to MongoDB via API
+            try {
+                const saveResp = await fetch('/api/validations', {
+                    method: 'POST',
+                    headers: Object.assign({ 'Content-Type': 'application/json' }, (authToken ? { 'Authorization': `Bearer ${authToken}` } : {})),
+                    body: JSON.stringify(newValidation)
+                });
+                if (!saveResp.ok) throw new Error('Failed to save validation to server');
+                await fetchValidations();
+            } catch (err) {
+                console.warn("Save to server failed, saving to local storage instead.", err);
+                validations.unshift(newValidation);
+                saveToLocal();
+                updateDashboardUI();
+            }
+
+            const resultHtml = `
+                <div class="score-box" style="text-align:center;"><div class="score-number">${overall}%</div><div>Overall Score</div></div>
+                <div style="display:flex; gap:1rem; margin:1rem 0;"><div class="metric"><strong>Demand</strong><br><span style="font-size:1.3rem;">${Math.round(demand)}%</span></div><div class="metric"><strong>Innovation</strong><br><span style="font-size:1.3rem;">${Math.round(innovation)}%</span></div><div class="metric"><strong>Competition</strong><br><span style="font-size:1.3rem;">${Math.round(competition)}%</span></div><div class="metric"><strong>Trend Impact</strong><br><span style="font-size:1.3rem;">+${Math.round(trendImpact)}</span></div></div>
+                <div style="margin-top:0.5rem; text-align:center; padding:0.6rem; background:#f0f7ff; border:1.5px solid #dbeafe; border-radius:14px;">
+                    <span style="font-size:0.9rem; color:#1e40af; font-weight:700;"><i class="fas fa-bolt" style="color:#eab308;"></i> Market Catalyst: ${trendName}</span>
+                </div>
+                ${recommendationsHtml}
+                <div style="display:flex; gap:10px; margin-top:1rem;">
+                    <button class="btn-outline" style="flex:1;" onclick="exportSingleCSV(${newValidation.id})"><i class="fas fa-file-csv"></i> Download CSV</button>
+                    <button class="btn-primary" style="flex:1;" onclick="closeModal();">Close</button>
+                </div>`;
+            document.getElementById('resultBox').innerHTML = resultHtml;
+            document.getElementById('resultBox').classList.add('show');
+        });
+
+        // Navigation Functions
+        function showDashboard() { hideAll(); document.getElementById('dashboardView').style.display = 'block'; setActiveNav('dashboard'); updateDashboardUI(); }
+        function showTrends() { hideAll(); document.getElementById('trendsView').style.display = 'block'; setActiveNav('trends'); renderTrends(); }
+        function showResources() { 
+            hideAll(); 
+            document.getElementById('resourcesView').style.display = 'block'; 
+            setActiveNav('resources'); 
+            currentResourceType = 'all';
+            document.querySelectorAll('#resourceFilters .filter-btn').forEach(b => {
+                b.classList.toggle('active', b.dataset.type === 'all');
+            });
+            renderResources(); 
+        }
+        function showVideos() { 
+            hideAll(); 
+            document.getElementById('resourcesView').style.display = 'block'; 
+            setActiveNav('resources'); 
+            currentResourceType = 'video';
+            document.querySelectorAll('#resourceFilters .filter-btn').forEach(b => {
+                b.classList.toggle('active', b.dataset.type === 'video');
+            });
+            renderResources(); 
+        }
+        function showCourses() { 
+            hideAll(); 
+            document.getElementById('resourcesView').style.display = 'block'; 
+            setActiveNav('courses'); 
+            currentResourceType = 'course';
+            document.querySelectorAll('#resourceFilters .filter-btn').forEach(b => {
+                b.classList.toggle('active', b.dataset.type === 'course');
+            });
+            renderResources(); 
+        }
+        function showProfile() { hideAll(); document.getElementById('profileView').style.display = 'block'; setActiveNav('profile'); loadProfileUI(); updateProfileStats(); }
+        function showIndiaTech() { hideAll(); document.getElementById('indiaTechView').style.display = 'block'; renderIndiaStartupsList(); setTimeout(initIndiaEcoMap, 200); }
+
+        function hideAll() {
+            ['dashboardView', 'trendsView', 'resourcesView', 'profileView', 'indiaTechView'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.style.display = 'none';
+            });
+        }
+
+        function setActiveNav(page) {
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.page === page);
+            });
+        }
+
+        function logout() { if (confirm('Logout from dashboard?')) { localStorage.removeItem('isLoggedIn'); window.location.href = 'index.html'; } }
+
+        function renderIndiaStartupsList() {
+            const startups = ['Freshworks', 'Druva', 'Zoho', 'Postman', 'BrowserStack', 'Chargebee', 'LeadSquared', 'Yellow.ai', 'Zenoti', 'Hasura'];
+            const el = document.getElementById('indiaStartupsList');
+            if (!el) return;
+            el.innerHTML = startups.map((s, i) => `<div class="india-startup-item"><span class="india-startup-rank">${i + 1}</span><span>${s}</span></div>`).join('') + `<div class="india-startup-item total-row"><span class="india-startup-rank">▲</span><strong>Total</strong></div>`;
+        }
+
+        function initIndiaEcoMap() {
+            const mapEl = document.getElementById('indiaEcoMap');
+            if (!mapEl || !window.L) return;
+            if (indiaEcoMap) { try { indiaEcoMap.remove(); } catch (e) { } indiaEcoMap = null; }
+            indiaDomesticLayers = []; indiaForeignLayers = [];
+            indiaEcoMap = L.map('indiaEcoMap', { center: [20, 78], zoom: 2, scrollWheelZoom: false });
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { subdomains: 'abcd', maxZoom: 19 }).addTo(indiaEcoMap);
+            const domestic = [{ lat: 12.97, lng: 77.59, r: 16, label: 'Bengaluru' }, { lat: 19.08, lng: 72.88, r: 13, label: 'Mumbai' }, { lat: 28.61, lng: 77.21, r: 13, label: 'Delhi' }, { lat: 17.39, lng: 78.49, r: 10, label: 'Hyderabad' }];
+            const foreign = [{ lat: 40.71, lng: -74.01, r: 11, label: 'New York' }, { lat: 37.77, lng: -122.42, r: 10, label: 'San Francisco' }, { lat: 51.51, lng: -0.13, r: 10, label: 'London' }];
+            domestic.forEach(d => { const m = L.circleMarker([d.lat, d.lng], { radius: d.r / 2, fillColor: '#C9A017', color: '#f0c040', weight: 1.5, fillOpacity: 0.7 }).bindTooltip(d.label).addTo(indiaEcoMap); indiaDomesticLayers.push(m); });
+            foreign.forEach(f => { const m = L.circleMarker([f.lat, f.lng], { radius: f.r / 2, fillColor: '#1a3a8a', color: 'rgba(100,150,255,0.7)', weight: 1.5, fillOpacity: 0.55 }).bindTooltip(f.label).addTo(indiaEcoMap); indiaForeignLayers.push(m); });
+        }
+
+        function init() {
+            fetchValidations();
+            loadProfileUI();
+
+            document.querySelectorAll('.nav-item[data-page]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const p = btn.dataset.page;
+                    if (p === 'dashboard') showDashboard();
+                    else if (p === 'trends') showTrends();
+                    else if (p === 'resources') showResources();
+                    else if (p === 'profile') showProfile();
+                });
+            });
+
+            document.getElementById('sidebarNewBtn')?.addEventListener('click', openModal);
+            document.getElementById('newValidationBtn')?.addEventListener('click', openModal);
+            document.getElementById('resourceVideosBtn')?.addEventListener('click', showVideos);
+            document.getElementById('historyNewValidationBtn')?.addEventListener('click', openModal);
+            document.getElementById('closeModalBtn')?.addEventListener('click', closeModal);
+            document.getElementById('logoutBtn')?.addEventListener('click', logout);
+            document.getElementById('logo')?.addEventListener('click', showDashboard);
+
+            // Quick Actions & History listeners
+            document.getElementById('exportBtn')?.addEventListener('click', exportToCSV);
+            document.getElementById('clearAllBtn')?.addEventListener('click', clearAllData);
+            document.getElementById('historyClearBtn')?.addEventListener('click', clearAllData);
+            document.getElementById('closeDeleteModalBtn')?.addEventListener('click', closeDeleteModal);
+            document.getElementById('cancelDeleteBtn')?.addEventListener('click', closeDeleteModal);
+            document.getElementById('confirmDeleteBtn')?.addEventListener('click', executeDelete);
+            document.getElementById('undoBtn')?.addEventListener('click', undoDelete);
+
+            document.getElementById('searchValidations')?.addEventListener('input', (e) => { validationSearchTerm = e.target.value; renderValidationCards(); });
+            document.getElementById('categoryFilter')?.addEventListener('change', (e) => { validationCategoryFilter = e.target.value; renderValidationCards(); });
+
+            document.querySelectorAll('#trendFilters .filter-btn').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('#trendFilters .filter-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); currentTrendFilter = btn.dataset.filter; renderTrends(); }));
+            document.querySelectorAll('#resourceFilters .filter-btn').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('#resourceFilters .filter-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); currentResourceType = btn.dataset.type; renderResources(); }));
+        }
+
+        init();
+    </script>
+</body>
+
+</html>

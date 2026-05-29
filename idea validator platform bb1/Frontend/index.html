@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IdeaValidator | Smart Idea Validation Platform</title>
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap"
+        rel="stylesheet">
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #FFFFFF, #9333EA, #F97316);
+            color: #111827;
+            line-height: 1.5;
+            scroll-behavior: smooth;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Navigation */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            z-index: 1000;
+        }
+
+        .nav-wrapper {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.25rem;
+        }
+
+        .logo-text {
+            font-weight: 800;
+            font-size: 1.35rem;
+            color: #1e293b;
+            letter-spacing: -0.3px;
+        }
+
+        .logo-text span {
+            color: #9333EA;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            font-weight: 500;
+            color: #334155;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: #9333EA;
+        }
+
+        .theme-toggle {
+            background: #eef2ff;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            color: #1e293b;
+            transition: 0.2s;
+        }
+
+        .theme-toggle:hover {
+            background: #9333EA;
+            color: white;
+        }
+
+        /* Hero */
+        .hero {
+            padding: 140px 0 80px;
+            background: transparent;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(192, 108, 132, 0.1);
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #9333EA;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 1.2rem;
+            background: linear-gradient(135deg, #9333EA, #F97316);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.125rem;
+            color: #374151;
+            max-width: 600px;
+            margin: 0 auto 2rem;
+        }
+
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #2563eb;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: #4b5563;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 28px;
+            border-radius: 40px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: 0.25s;
+            border: none;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+
+        .btn-primary {
+            background: #9333EA;
+            color: white;
+            box-shadow: 0 4px 12px rgba(147, 51, 234, 0.25);
+        }
+
+        .btn-primary:hover {
+            background: #7E22CE;
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1.5px solid #0A400C;
+            color: #0A400C;
+        }
+
+        .btn-outline:hover {
+            background: #2563eb10;
+        }
+
+        /* Sections */
+        section {
+            padding: 80px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-title:after {
+            content: '';
+            position: absolute;
+            bottom: -12px;
+            left: 0;
+            width: 60px;
+            height: 3px;
+            background: #9333EA;
+            border-radius: 3px;
+        }
+
+        /* Cards */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+            transition: all 0.3s;
+            border: 1px solid #eef2ff;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 30px -12px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-icon {
+            font-size: 2.2rem;
+            color: #A376A2;
+            margin-bottom: 1.2rem;
+        }
+
+        .card h3 {
+            font-size: 1.35rem;
+            margin-bottom: 0.8rem;
+            font-weight: 700;
+        }
+
+        .card p {
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .badge-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin-top: 1rem;
+        }
+
+        .badge {
+            background: #F0F8FF;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #1e40af;
+        }
+
+        .plan-header {
+            margin-bottom: 2rem;
+        }
+
+        .plan-name {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        [data-theme="dark"] .plan-name {
+            color: #f1f5f9;
+        }
+
+        .plan-name-icon {
+            font-size: 1.25rem;
+            background: linear-gradient(135deg, rgba(147, 51, 234, 0.1), rgba(249, 115, 22, 0.1));
+            color: #9333EA;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        [data-theme="dark"] .plan-name-icon {
+            background: rgba(168, 85, 247, 0.15);
+            color: #c084fc;
+        }
+
+        .pricing-card.featured .plan-name-icon {
+            background: linear-gradient(135deg, #9333EA, #F97316);
+            color: white;
+        }
+
+        .plan-desc {
+            font-size: 0.92rem;
+            color: #4b5563;
+            line-height: 1.5;
+            min-height: 48px;
+            margin-bottom: 0;
+        }
+
+        [data-theme="dark"] .plan-desc {
+            color: #cbd5e1;
+        }
+
+        .plan-price-container {
+            margin-bottom: 2.2rem;
+            display: flex;
+            align-items: baseline;
+            gap: 2px;
+        }
+
+        .plan-currency {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        [data-theme="dark"] .plan-currency {
+            color: #f1f5f9;
+        }
+
+        .plan-price {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: #0f172a;
+            letter-spacing: -1.5px;
+            transition: opacity 0.15s ease, transform 0.15s ease;
+        }
+
+        [data-theme="dark"] .plan-price {
+            color: #ffffff;
+        }
+
+        .plan-period {
+            font-size: 0.95rem;
+            color: #6b7280;
+            font-weight: 500;
+            margin-left: 4px;
+            transition: opacity 0.15s ease;
+        }
+
+        [data-theme="dark"] .plan-period {
+            color: #94a3b8;
+        }
+
+        /* Divider line in card */
+        .plan-divider {
+            height: 1px;
+            background: rgba(226, 232, 240, 0.8);
+            margin-bottom: 2.2rem;
+        }
+
+        [data-theme="dark"] .plan-divider {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        /* Features styling */
+        .plan-features {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 2.5rem 0;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .plan-features li {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            font-size: 0.92rem;
+            color: #374151;
+            line-height: 1.4;
+        }
+
+        [data-theme="dark"] .plan-features li {
+            color: #e2e8f0;
+        }
+
+        .plan-features li i {
+            color: #10b981;
+            font-size: 1.05rem;
+            margin-top: 2px;
+        }
+
+        .plan-features li.disabled {
+            color: #9ca3af;
+            text-decoration: line-through;
+            opacity: 0.65;
+        }
+
+        [data-theme="dark"] .plan-features li.disabled {
+            color: #64748b;
+        }
+
+        .plan-features li.disabled i {
+            color: #9ca3af;
+            opacity: 0.65;
+        }
+
+        [data-theme="dark"] .plan-features li.disabled i {
+            color: #64748b;
+        }
+
+        /* Call To Action Buttons */
+        .plan-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 14px 28px;
+            border-radius: 16px;
+            font-weight: 700;
+            font-size: 0.98rem;
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: none;
+            cursor: pointer;
+        }
+
+        .plan-btn-outline {
+            background: rgba(147, 51, 234, 0.04);
+            border: 2px solid rgba(147, 51, 234, 0.15);
+            color: #9333EA;
+        }
+
+        [data-theme="dark"] .plan-btn-outline {
+            background: rgba(255, 255, 255, 0.02);
+            border-color: rgba(255, 255, 255, 0.15);
+            color: #cbd5e1;
+        }
+
+        .plan-btn-outline:hover {
+            background: rgba(147, 51, 234, 0.08);
+            border-color: #9333EA;
+            color: #9333EA;
+            transform: translateY(-2px);
+        }
+
+        [data-theme="dark"] .plan-btn-outline:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: #a855f7;
+            color: #ffffff;
+            transform: translateY(-2px);
+        }
+
+        .plan-btn-primary {
+            background: linear-gradient(135deg, #9333EA 0%, #7E22CE 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(147, 51, 234, 0.35);
+        }
+
+        .plan-btn-primary:hover {
+            background: linear-gradient(135deg, #7E22CE 0%, #6B21A8 100%);
+            box-shadow: 0 6px 20px rgba(147, 51, 234, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .pricing-card.featured .plan-btn-primary {
+            background: linear-gradient(135deg, #9333EA 0%, #F97316 100%);
+            box-shadow: 0 4px 15px rgba(249, 115, 22, 0.3);
+        }
+
+        .pricing-card.featured .plan-btn-primary:hover {
+            background: linear-gradient(135deg, #7E22CE 0%, #EA580C 100%);
+            box-shadow: 0 6px 22px rgba(249, 115, 22, 0.45);
+        }
+
+        /* Process Steps */
+        .process-steps {
+            display: flex;
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .step {
+            flex: 1;
+            background: white;
+            border-radius: 20px;
+            padding: 1.5rem;
+            text-align: center;
+            border: 1px solid #eef2ff;
+        }
+
+        .step-number {
+            background: #9333EA;
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 60px;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .step h4 {
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .step p {
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+
+        /* Validator Panel */
+        .validator-panel {
+            background: white;
+            border-radius: 28px;
+            padding: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 16px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: 0.2s;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #A376A2;
+            box-shadow: 0 0 0 3px rgba(163, 118, 162, 0.1);
+        }
+
+        .row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .result-area {
+            margin-top: 2rem;
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 1.5rem;
+            border-left: 4px solid #2563eb;
+        }
+
+        .result-area.show {
+            display: block;
+            animation: fadeInUp 0.4s ease;
+        }
+
+        .score-box {
+            text-align: center;
+            background: white;
+            border-radius: 20px;
+            padding: 1.2rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .score-number {
+            font-size: 3rem;
+            font-weight: 800;
+            color: #9333EA;
+        }
+
+        .metrics {
+            display: flex;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .metric {
+            background: white;
+            padding: 0.8rem;
+            border-radius: 16px;
+            flex: 1;
+            text-align: center;
+        }
+
+        .feedback-text {
+            margin-top: 1rem;
+            line-height: 1.6;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Footer */
+        .footer {
+            background: #0f172a;
+            color: #94a3b8;
+            padding: 3rem 0 2rem;
+            text-align: center;
+        }
+
+        /* Dark Mode */
+        [data-theme="dark"] body {
+            background: linear-gradient(135deg, #3A2038, #4D304C, #5A4059, #776060);
+            color: #F0F0F0;
+        }
+
+        [data-theme="dark"] .navbar {
+            background: rgba(20, 10, 20, 0.98);
+        }
+
+        [data-theme="dark"] .logo-text {
+            color: #F0F0F0;
+        }
+
+        [data-theme="dark"] .card,
+        [data-theme="dark"] .step,
+        [data-theme="dark"] .validator-panel {
+            background: #1e293b;
+            border-color: #334155;
+        }
+
+        [data-theme="dark"] .card p,
+        [data-theme="dark"] .step p {
+            color: #cbd5e1;
+        }
+
+        [data-theme="dark"] .badge {
+            background: #334155;
+            color: #475569;
+        }
+
+        [data-theme="dark"] .result-area {
+            background: #1e293b;
+        }
+
+        [data-theme="dark"] .score-box,
+        [data-theme="dark"] .metric {
+            background: #0f172a;
+        }
+
+        [data-theme="dark"] input,
+        [data-theme="dark"] select,
+        [data-theme="dark"] textarea {
+            background: #0f172a;
+            border-color: #475569;
+            color: #F0F0F0;
+        }
+
+        [data-theme="dark"] .hero {
+            background: linear-gradient(135deg, #111111 0%, #1a1a1a 100%);
+        }
+
+        [data-theme="dark"] .hero h1 {
+            background: linear-gradient(135deg, #f1f5f9, #60a5fa);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        [data-theme="dark"] section {
+            border-bottom-color: #1e293b;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .grid-2,
+            .grid-3,
+            .pricing-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .pricing-card.featured {
+                transform: scale(1);
+            }
+
+            .pricing-card.featured:hover {
+                transform: translateY(-10px) scale(1);
+            }
+
+            .process-steps {
+                flex-direction: column;
+            }
+
+            .row-2 {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-stats {
+                gap: 1.5rem;
+            }
+
+            section {
+                padding: 50px 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-wrapper">
+                <a href="#" class="logo">
+                    <div class="logo-icon"><i class="fas fa-lightbulb"></i></div>
+                    <div class="logo-text">Idea<span>Validator</span></div>
+                </a>
+                <ul class="nav-links">
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#problem">Problem</a></li>
+                    <li><a href="#solution">Solution</a></li>
+                    <li><a href="#methodology">Process</a></li>
+                    <li><a href="#stories">Stories</a></li>
+                    <li><a href="#insights">Insights</a></li>
+                    <li><a href="#resources">Resources</a></li>
+                </ul>
+                <div class="nav-actions">
+                    <a href="login.html" class="btn btn-secondary btn-small">Login</a>
+                    <a href="signup.html" class="btn btn-primary btn-small">Sign Up</a>
+                    <button class="theme-toggle" id="themeToggle"><i class="fas fa-moon"></i></button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <section id="home" class="hero">
+            <div class="container">
+                <div class="hero-content">
+                    <div class="hero-badge"><i class="fas fa-chart-line"></i> AI-Powered Validation</div>
+                    <h1>Validate your idea before you build</h1>
+                    <p>Get instant AI-driven insights on market demand, competition, and innovation potential. Make
+                        data-backed decisions with confidence.</p>
+                    <div class="hero-stats">
+                        <div class="stat">
+                            <div class="stat-number">92%</div>
+                            <div class="stat-label">Risk reduction</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-number">10K+</div>
+                            <div class="stat-label">Ideas analyzed</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-number">78%</div>
+                            <div class="stat-label">Faster decisions</div>
+                        </div>
+                    </div>
+                    <div class="btn-group">
+                        <a href="#methodology" class="btn btn-outline">How it works</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="container">
+            <section id="problem">
+                <h2 class="section-title">The Challenge</h2>
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-icon"><i class="fas fa-chart-line"></i></div>
+                        <h3>High Failure Rate</h3>
+                        <p>90% of startups fail — often due to poor market validation, not product quality. Most ideas
+                            never get proper feasibility analysis before development begins.</p>
+                        <div class="badge-list"><span class="badge">❌ Lack of validation</span><span class="badge">⚠️
+                                Assumptions</span></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon"><i class="fas fa-search"></i></div>
+                        <h3>No Simple Solution</h3>
+                        <p>Existing tools are expensive, complex, or analytics-heavy. Students and early-stage
+                            entrepreneurs need a simple, accessible way to test their concepts without the burden of
+                            high costs or technical complexity.</p>
+                        <div class="badge-list"><span class="badge">💡 Smart alternative</span><span class="badge">🛠️
+                                Easy to use</span></div>
+                    </div>
+                </div>
+
+            </section>
+
+            <section id="solution">
+                <h2 class="section-title">Platform Features</h2>
+                <div class="grid-3">
+                    <div class="card">
+                        <div class="card-icon"><i class="fas fa-brain"></i></div>
+                        <h3>AI Scoring Engine</h3>
+                        <p>Advanced algorithms evaluate market demand, competition intensity, and innovation level using
+                            natural language processing.</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon"><i class="fas fa-bolt"></i></div>
+                        <h3>Instant Reports</h3>
+                        <p>Get detailed validation reports with strengths, weaknesses, and actionable recommendations in
+                            under 30 seconds.</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon"><i class="fas fa-shield-alt"></i></div>
+                        <h3>Confidential & Secure</h3>
+                        <p>Your ideas remain private. No sharing with third parties. Optional data deletion anytime.</p>
+                    </div>
+                </div>
+
+                <div class="grid-2" style="margin-top: 2rem;">
+                    <div class="card">
+                        <h3>Roadmap Vision</h3>
+                        <p>IdeaValidator is evolving into a full decision-support platform for innovators. Future
+                            versions will help users validate, refine, benchmark, collaborate, and prepare for launch
+                            with greater confidence and better market awareness.</p>
+                        <div class="badge-list"><span class="badge">Launch Ready</span><span class="badge">Better
+                                Decisions</span><span class="badge">Scalable Growth</span></div>
+                    </div>
+                    <div class="card">
+                        <h3>Planned Expansion Areas</h3>
+                        <ul style="margin-left: 1.2rem; line-height: 2; margin-top: 1rem;">
+                            <li>Pitch-deck guidance based on validation outcomes</li>
+                            <li>Regional and industry benchmarking reports</li>
+                            <li>Team collaboration with shared review workflows</li>
+                            <li>Launch checklists linked to validation readiness</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <section id="methodology">
+                <h2 class="section-title">How It Works</h2>
+                <div class="process-steps">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <h4>Submit</h4>
+                        <p>Enter your idea details</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <h4>Analyze</h4>
+                        <p>AI processes keywords</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <h4>Score</h4>
+                        <p>Demand/Competition/Innovation</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">4</div>
+                        <h4>Report</h4>
+                        <p>Get insights & suggestions</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="stories">
+                <div class="section-header">
+                    <span class="section-tag">Case Studies</span>
+                    <h2 class="section-title">Success Stories</h2>
+                    <p class="section-subtitle">See how entrepreneurs used AI validation to pivot, launch, and scale
+                        their ventures.</p>
+                </div>
+                <div class="grid-3">
+                    <article class="card story-card">
+                        <div class="card-icon"><i class="fas fa-quote-right"></i></div>
+                        <figure>
+                            <blockquote cite="#">
+                                <p>"The AI identified that my initial target market was too broad. After pivoting to
+                                    eco-conscious small businesses, I secured 50 pre-orders in two weeks."</p>
+                            </blockquote>
+                            <figcaption>
+                                <h3>Eco-Packaging Pivot</h3>
+                                <div class="badge-list">
+                                    <span class="badge score">92% Match</span>
+                                    <span class="badge status">Pivoted</span>
+                                </div>
+                            </figcaption>
+                        </figure>
+                    </article>
+
+                    <article class="card story-card">
+                        <div class="card-icon"><i class="fas fa-quote-right"></i></div>
+                        <figure>
+                            <blockquote cite="#">
+                                <p>"I avoided spending thousands on a feature the market didn't want. The report pointed
+                                    me toward a simpler niche that solved a real student pain point."</p>
+                            </blockquote>
+                            <figcaption>
+                                <h3>StudySync App</h3>
+                                <div class="badge-list">
+                                    <span class="badge score">85% Match</span>
+                                    <span class="badge status">Launched</span>
+                                </div>
+                            </figcaption>
+                        </figure>
+                    </article>
+
+                    <article class="card story-card">
+                        <div class="card-icon"><i class="fas fa-quote-right"></i></div>
+                        <figure>
+                            <blockquote cite="#">
+                                <p>"The competition analysis was brutal but necessary. It forced me to innovate a unique
+                                    local-first strategy that now dominates the delivery market."</p>
+                            </blockquote>
+                            <figcaption>
+                                <h3>Local Logistics Pro</h3>
+                                <div class="badge-list">
+                                    <span class="badge score">78% Match</span>
+                                    <span class="badge status">Scaling</span>
+                                </div>
+                            </figcaption>
+                        </figure>
+                    </article>
+                </div>
+            </section>
+
+            <section id="insights">
+                <h2 class="section-title">Advanced Market Intelligence</h2>
+                <div class="grid-3">
+                    <div class="card">
+                        <div class="card-icon"><i class="fas fa-magnifying-glass-chart"></i></div>
+                        <h3>Competitive Density</h3>
+                        <p>Deep dive into the market saturation levels. We don't just list competitors; we analyze their
+                            strengths and your unique entry points to find the "blue ocean" in crowded niches.</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon"><i class="fas fa-user-check"></i></div>
+                        <h3>Demand Validation</h3>
+                        <p>Using semantic analysis, we gauge the intensity of the problem you're solving against
+                            real-world user discussions, search trends, and historical market shifts.</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon"><i class="fas fa-chart-area"></i></div>
+                        <h3>Scalability Scoring</h3>
+                        <p>Understand how well your idea can grow. We evaluate the operational complexity versus market
+                            size to predict expansion potential and long-term sustainability.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="roadmap">
+                <h2 class="section-title">Future Roadmap</h2>
+                <div class="grid-3">
+                    <div class="card">
+                        <div class="card-icon"><i class="fas fa-comments"></i></div>
+                        <h3>Community Forum</h3>
+                        <p>A collaborative space where entrepreneurs can discuss validation reports, exchange startup
+                            lessons, find co-founders, and receive practical feedback from people building in similar
+                            markets.</p>
+                        <div class="badge-list"><span class="badge">Phase 1</span><span
+                                class="badge">Networking</span><span class="badge">Peer Feedback</span></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon"><i class="fas fa-brain"></i></div>
+                        <h3>Advanced ML Models</h3>
+                        <p>Smarter predictive models will improve how we evaluate competition, demand, and innovation,
+                            while adding better forecasting for category-specific market potential.</p>
+                        <div class="badge-list"><span class="badge">Phase 2</span><span class="badge">Smarter
+                                Scoring</span></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon"><i class="fas fa-mobile-screen-button"></i></div>
+                        <h3>Mobile Platform</h3>
+                        <p>Native iOS and Android apps will let users submit ideas, review reports, compare versions,
+                            and track progress from anywhere.</p>
+                        <div class="badge-list"><span class="badge">Phase 3</span><span class="badge">Mobile
+                                Access</span></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon"><i class="fas fa-chart-column"></i></div>
+                        <h3>Live Market Intelligence</h3>
+                        <p>Upcoming integrations will pull in trend indicators, search demand, and competitor snapshots
+                            so validation reports are backed by fresher external market signals.</p>
+                        <div class="badge-list"><span class="badge">Phase 2</span><span class="badge">Real-Time
+                                Data</span></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon"><i class="fas fa-gauge-high"></i></div>
+                        <h3>Founder Dashboard</h3>
+                        <p>A dedicated workspace will help users track validation history, compare idea iterations, and
+                            measure how their score improves over time.</p>
+                        <div class="badge-list"><span class="badge">Phase 1</span><span class="badge">Progress
+                                Tracking</span></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon"><i class="fas fa-handshake"></i></div>
+                        <h3>Mentor and Investor Matching</h3>
+                        <p>We plan to connect high-potential ideas with mentors, domain experts, and early supporters
+                            based on industry fit, stage, and validation performance.</p>
+                        <div class="badge-list"><span class="badge">Phase 3</span><span class="badge">Expert
+                                Access</span></div>
+                    </div>
+                </div>
+
+                <div class="grid-2" style="margin-top: 2.5rem;">
+                    <div class="card">
+                        <h3>Upcoming Milestones</h3>
+                        <p style="margin-top: 1rem;">The next releases are focused on making validation more accurate,
+                            collaborative, and useful from first idea to launch planning.</p>
+                        <ul style="margin-left: 1.2rem; line-height: 2; margin-top: 1rem;">
+                            <li>📈 Real-time market data (Google Trends)</li>
+                            <li>📊 User dashboard & historical tracking</li>
+                            <li>🤝 Mentorship matching program</li>
+                            <li>🏭 Industry-specific validation modules</li>
+                            <li>Collaborative startup team workspaces</li>
+                            <li>Investor-ready export reports and pitch support</li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <h3>Why Validate First?</h3>
+                        <p>Validating your idea before building saves months of development time and thousands in
+                            resources. IdeaValidator gives you the confidence to move forward — or pivot early.</p>
+                        <div class="badge-list"><span class="badge">✔️ Saves time</span><span class="badge">💰 Reduces
+                                cost</span><span class="badge">🎯 Increases success rate</span></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-social">
+                <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i
+                        class="fab fa-facebook-f"></i></a>
+                <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" aria-label="Twitter"><i
+                        class="fab fa-twitter"></i></a>
+                <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i
+                        class="fab fa-instagram"></i></a>
+                <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><i
+                        class="fab fa-youtube"></i></a>
+            </div>
+            <div class="footer-nav">
+                <a href="terms.html">Terms & Conditions</a>
+                <a href="privacy.html">Privacy Policy</a>
+            </div>
+            <p><i class="far fa-copyright"></i> 2025 IdeaValidator — Smart Idea Validation Platform</p>
+            <p style="margin-top: 0.5rem; font-size: 0.85rem;">Empowering innovators with AI-driven feasibility analysis
+            </p>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script>
+        // Dark mode
+        const themeToggle = document.getElementById('themeToggle');
+        const htmlEl = document.documentElement;
+        if (localStorage.getItem('theme') === 'dark') {
+            htmlEl.setAttribute('data-theme', 'dark');
+            themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+        } else {
+            htmlEl.removeAttribute('data-theme');
+            themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+        }
+        themeToggle.addEventListener('click', () => {
+            if (htmlEl.hasAttribute('data-theme')) {
+                htmlEl.removeAttribute('data-theme');
+                localStorage.setItem('theme', 'light');
+                themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+            } else {
+                htmlEl.setAttribute('data-theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+                themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+            }
+        });
+
+        // Pricing toggle animation and calculation
+        const btnMonthly = document.getElementById('btn-monthly');
+        const btnYearly = document.getElementById('btn-yearly');
+        const tabSlider = document.querySelector('.toggle-tab-slider');
+        const pricePro = document.getElementById('price-pro');
+        const periodPro = document.getElementById('period-pro');
+
+        function updateSlider(activeBtn) {
+            if (tabSlider && activeBtn) {
+                tabSlider.style.width = activeBtn.offsetWidth + 'px';
+                tabSlider.style.left = activeBtn.offsetLeft + 'px';
+            }
+        }
+
+        // Initialize slider position
+        if (btnMonthly) {
+            setTimeout(() => updateSlider(btnMonthly), 50);
+            window.addEventListener('resize', () => {
+                const activeBtn = document.querySelector('.toggle-tab.active');
+                if (activeBtn) updateSlider(activeBtn);
+            });
+        }
+
+        function swapPrice(isYearly) {
+            if (pricePro) {
+                pricePro.style.opacity = '0';
+                pricePro.style.transform = 'translateY(-10px)';
+
+                setTimeout(() => {
+                    if (isYearly) {
+                        pricePro.textContent = '15';
+                        if (periodPro) periodPro.textContent = '/mo, billed yearly';
+                    } else {
+                        pricePro.textContent = '19';
+                        if (periodPro) periodPro.textContent = '/mo';
+                    }
+                    pricePro.style.opacity = '1';
+                    pricePro.style.transform = 'translateY(0)';
+                }, 150);
+            }
+        }
+
+        if (btnMonthly && btnYearly) {
+            btnMonthly.addEventListener('click', () => {
+                btnMonthly.classList.add('active');
+                btnYearly.classList.remove('active');
+                updateSlider(btnMonthly);
+                swapPrice(false);
+            });
+
+            btnYearly.addEventListener('click', () => {
+                btnYearly.classList.add('active');
+                btnMonthly.classList.remove('active');
+                updateSlider(btnYearly);
+                swapPrice(true);
+            });
+        }
+
+        // Validation logic
+    </script>
+</body>
+
+</html>

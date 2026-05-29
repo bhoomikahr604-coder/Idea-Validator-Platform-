@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Policy - IdeaValidator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #FFFFFF, #9333EA, #F97316);
+            color: #111827;
+        }
+
+        .page-content {
+            padding: 120px 0 60px;
+            min-height: 70vh;
+        }
+
+        .page-content h1 {
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+        }
+
+        .page-content h2 {
+            margin-top: 30px;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+        }
+
+        .page-content p {
+            margin-bottom: 15px;
+            line-height: 1.6;
+            color: #334155;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar active" id="navbar"
+        style="background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px); box-shadow: 0 4px 20px rgba(0,0,0,0.05);">
+        <div class="container">
+            <div class="nav-wrapper">
+                <a href="index.html" class="logo"
+                    style="text-decoration: none; display: flex; align-items: center; gap: 10px;">
+                    <div class="logo-icon"><i class="fas fa-lightbulb"></i></div>
+                    <div class="logo-text">
+                        <span class="logo-main" style="color: var(--gray-900)">IdeaValidator</span>
+                    </div>
+                </a>
+                <div class="nav-actions">
+                    <button class="theme-toggle" id="themeToggle"><i class="fas fa-moon"></i></button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="page-content container" style="position: relative;">
+        <a href="index.html" title="Close (Esc)"
+            style="position: absolute; right: 20px; top: 125px; font-size: 1.8rem; color: var(--gray-400); text-decoration: none; cursor: pointer; transition: color 0.3s;"
+            onmouseover="this.style.color='var(--primary-600)'" onmouseout="this.style.color='var(--gray-400)'"><i
+                class="fas fa-times"></i></a>
+        <h1>Privacy Policy</h1>
+        <p>Last updated: May 2026</p>
+
+        <p>IdeaValidator is a smart idea validation platform designed to empower innovators with AI-driven feasibility
+            analysis. This policy explains how we collect and use your data to provide our validation services.</p>
+        <p>We collect information you provide directly to us, such as when you submit an idea for validation. This
+            includes your idea title, category, descriptions, target audience data, and any other details you enter into
+            our forms. We also automatically collect certain technical information about your device and usage of our
+            platform for analytics purposes.</p>
+
+        <h2>2. How We Use Your Information</h2>
+        <p>We use the information we collect to:</p>
+        <ul>
+            <li>Provide, maintain, and improve our core validation services.</li>
+            <li>Process and analyze your business ideas using our advanced AI algorithms.</li>
+            <li>Generate comprehensive validation reports, market insights, and recommendations.</li>
+            <li>Understand user behavior to optimize the platform's user experience.</li>
+        </ul>
+
+        <h2>3. Idea Protection and Confidentiality</h2>
+        <p>We understand that your business ideas are highly sensitive. We implement strict, industry-standard security
+            measures to protect your data. <strong>We do not sell your ideas to third parties</strong>, nor do we use
+            them to build competing products. Your data remains strictly confidential.</p>
+
+        <h2>4. Third-Party Services</h2>
+        <p>Our platform utilizes third-party AI models and analytics APIs to perform validation checks. These
+            third-party services are bound by strict privacy and confidentiality agreements, ensuring they only process
+            your data for the sole purpose of generating your specific validation report and do not train their public
+            models on your proprietary ideas.</p>
+
+        <h2>5. Your Data Rights</h2>
+        <p>You have the right to request access to the personal data and ideas you have submitted. You also hold the
+            right to request correction of any inaccurate data or complete deletion of your data from our servers. To
+            exercise these rights, please contact our support team.</p>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-about">
+                    <div class="footer-logo">
+                        <i class="fas fa-lightbulb"></i>
+                        <span>IdeaValidator</span>
+                    </div>
+                    <p>Empowering entrepreneurs with data-driven idea validation. Make informed decisions before
+                        investing.</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <div class="footer-social">
+                    <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i
+                            class="fab fa-facebook-f"></i></a>
+                    <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" aria-label="Twitter"><i
+                            class="fab fa-twitter"></i></a>
+                    <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i
+                            class="fab fa-instagram"></i></a>
+                    <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><i
+                            class="fab fa-youtube"></i></a>
+                </div>
+                <p>&copy; 2024 IdeaValidator Platform. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+    <script src="script.js"></script>
+    <script>
+        // Close page on Esc key
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                window.location.href = 'index.html';
+            }
+        });
+    </script>
+</body>
+
+</html>
